@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RecurrenceRule } from '../../domain/entities/models';
 import { usePlannerStore } from '../../store/usePlannerStore';
 import styles from '../../components/planner.module.css';
@@ -19,16 +19,44 @@ export function TaskEditor({ onClose }: { onClose: () => void }) {
   const [advanced, setAdvanced] = useState(false);
   const [projectName, setProjectName] = useState('');
   const titleRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLElement>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
+  const initialDraftRef = useRef(editor ? JSON.stringify(editor.draft) : '');
+  const requestClose = useCallback(() => {
+    const current = usePlannerStore.getState().editor;
+    const dirty = current && JSON.stringify(current.draft) !== initialDraftRef.current;
+    if (dirty && !window.confirm('Discard unsaved changes? Nothing has been saved.')) return;
+    onClose();
+  }, [onClose]);
   useEffect(() => {
+    triggerRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
     titleRef.current?.focus();
+    return () => triggerRef.current?.focus();
   }, []);
   useEffect(() => {
     const listener = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape') requestClose();
+      if (event.key === 'Tab' && dialogRef.current) {
+        const focusable = [
+          ...dialogRef.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [href], [tabindex]:not([tabindex="-1"])',
+          ),
+        ];
+        const first = focusable.at(0);
+        const last = focusable.at(-1);
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last?.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first?.focus();
+        }
+      }
     };
     document.addEventListener('keydown', listener);
     return () => document.removeEventListener('keydown', listener);
-  }, [onClose]);
+  }, [requestClose]);
   if (!editor || !data) return null;
   const item = editor.draft;
   const recurrence = item.recurrence;
@@ -56,10 +84,11 @@ export function TaskEditor({ onClose }: { onClose: () => void }) {
     <div
       className={styles.scrim}
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (event.target === event.currentTarget) requestClose();
       }}
     >
       <section
+        ref={dialogRef}
         className={styles.editor}
         role="dialog"
         aria-modal="true"
@@ -74,7 +103,11 @@ export function TaskEditor({ onClose }: { onClose: () => void }) {
               {item.kind === 'task' ? 'What needs doing?' : 'What should you remember?'}
             </h2>
           </div>
-          <button className={styles.iconButton} aria-label="Close without saving" onClick={onClose}>
+          <button
+            className={styles.iconButton}
+            aria-label="Close without saving"
+            onClick={requestClose}
+          >
             ×
           </button>
         </header>
@@ -542,7 +575,7 @@ export function TaskEditor({ onClose }: { onClose: () => void }) {
               </button>
             )}
             <span />
-            <button type="button" onClick={onClose}>
+            <button type="button" onClick={requestClose}>
               Cancel
             </button>
             <button className={styles.primaryButton} type="submit">

@@ -1,4 +1,4 @@
-import { addDays, format } from 'date-fns';
+import { addDays, addWeeks, format, parseISO } from 'date-fns';
 import { create } from 'zustand';
 
 import demoFixture from '../db/fixtures/demo-v5.json';
@@ -8,12 +8,15 @@ import type {
   Area,
   BandwidthExportV5,
   CapacityOverride,
+  CapacityProfile,
   ExportProject,
   ExportWorkItem,
   ItemKind,
   RecurrenceRule,
   ScheduleBlock,
+  ScheduleBlockException,
   WeeklyPriority,
+  WeeklyPriorityGroup,
 } from '../domain/entities/models';
 import { createId } from '../domain/entities/ids';
 import { parseAndMigrateImport } from '../domain/migrations/import';
@@ -44,6 +47,7 @@ interface PlannerStore {
   closeEditor: () => void;
   saveEditor: () => Promise<boolean>;
   createCapturedTask: (title: string) => Promise<void>;
+  createCapturedItem: (item: ExportWorkItem) => Promise<void>;
   completeTask: (id: string) => Promise<void>;
   deleteTask: (id: string) => Promise<void>;
   planTask: (id: string, date: string | null) => Promise<void>;
@@ -63,9 +67,29 @@ interface PlannerStore {
   promoteIdea: (projectId: string, ideaId: string) => Promise<void>;
   setNextAction: (projectId: string, taskId: string | null) => Promise<void>;
   createBlock: (patch: Omit<ScheduleBlock, 'id' | 'createdAt' | 'updatedAt'>) => Promise<void>;
+  updateBlock: (
+    id: string,
+    patch: Partial<Omit<ScheduleBlock, 'id' | 'createdAt'>>,
+  ) => Promise<void>;
   removeBlock: (id: string) => Promise<void>;
+  setBlockException: (exception: Omit<ScheduleBlockException, 'id' | 'createdAt'>) => Promise<void>;
+  removeBlockException: (blockId: string, date: string) => Promise<void>;
+  createCapacityProfile: (profile: Omit<CapacityProfile, 'id' | 'position'>) => Promise<void>;
+  updateCapacityProfile: (id: string, patch: Partial<Omit<CapacityProfile, 'id'>>) => Promise<void>;
+  deleteCapacityProfile: (id: string) => Promise<void>;
+  moveCapacityProfile: (id: string, direction: -1 | 1) => Promise<void>;
   setCapacityOverride: (override: Omit<CapacityOverride, 'id'>) => Promise<void>;
   addPriority: (priority: Omit<WeeklyPriority, 'id' | 'createdAt' | 'position'>) => Promise<void>;
+  updatePriority: (id: string, patch: Partial<WeeklyPriority>) => Promise<void>;
+  removePriority: (id: string) => Promise<void>;
+  movePriority: (id: string, direction: -1 | 1) => Promise<void>;
+  copyPriorityToNextWeek: (id: string) => Promise<void>;
+  createPriorityGroup: (name: string, max: number | null) => Promise<void>;
+  updatePriorityGroup: (
+    id: string,
+    patch: Partial<Omit<WeeklyPriorityGroup, 'id'>>,
+  ) => Promise<void>;
+  deletePriorityGroup: (id: string) => Promise<void>;
   replaceData: (data: BandwidthExportV5, message?: string) => Promise<void>;
   clearToast: () => void;
 }
@@ -196,6 +220,12 @@ export const usePlannerStore = create<PlannerStore>((set, get) => {
       if (!value) return;
       const item = newWorkItem('task', { title: value, unsorted: true });
       await persist((data) => data.tasks.unshift(item), 'Captured — it is waiting under Unsorted.');
+    },
+    createCapturedItem: async (item) => {
+      await persist(
+        (data) => data.tasks.unshift(item),
+        `${item.kind === 'reminder' ? 'Reminder' : 'Task'} captured.`,
+      );
     },
     completeTask: async (id) => {
       await persist((data) => {
@@ -339,10 +369,88 @@ export const usePlannerStore = create<PlannerStore>((set, get) => {
         'Schedule block created.',
       );
     },
+    updateBlock: async (id, patch) => {
+      await persist((data) => {
+        const block = data.blocks.find((candidate) => candidate.id === id);
+        if (block) Object.assign(block, patch, { updatedAt: new Date().toISOString() });
+      }, 'Schedule series updated.');
+    },
     removeBlock: async (id) => {
       const current = get().data;
       if (current)
         await get().replaceData(deleteScheduleBlock(current, id), 'Schedule block deleted.');
+    },
+    setBlockException: async (exception) => {
+      await persist(
+        (data) => {
+          data.blockExceptions = data.blockExceptions.filter(
+            (candidate) =>
+              !(candidate.blockId === exception.blockId && candidate.date === exception.date),
+          );
+          data.blockExceptions.push({
+            id: createId('exception'),
+            createdAt: new Date().toISOString(),
+            ...exception,
+          });
+        },
+        exception.type === 'skip'
+          ? 'That occurrence will be skipped.'
+          : 'That occurrence was changed.',
+      );
+    },
+    removeBlockException: async (blockId, date) => {
+      await persist((data) => {
+        data.blockExceptions = data.blockExceptions.filter(
+          (candidate) => !(candidate.blockId === blockId && candidate.date === date),
+        );
+      }, 'Occurrence restored to the series.');
+    },
+    createCapacityProfile: async (profile) => {
+      await persist((data) => {
+        data.capacityProfiles.push({
+          id: createId('profile'),
+          position: data.capacityProfiles.length,
+          ...profile,
+        });
+        data.capacityProfiles
+          .sort((left, right) => left.position - right.position)
+          .forEach((candidate, position) => {
+            candidate.position = position;
+          });
+      }, 'Capacity profile created.');
+    },
+    updateCapacityProfile: async (id, patch) => {
+      await persist((data) => {
+        const profile = data.capacityProfiles.find((candidate) => candidate.id === id);
+        if (profile) Object.assign(profile, patch);
+      }, 'Capacity profile saved.');
+    },
+    deleteCapacityProfile: async (id) => {
+      await persist((data) => {
+        if (data.capacityProfiles.length <= 1)
+          throw new Error('Keep at least one capacity profile.');
+        data.capacityProfiles = data.capacityProfiles.filter((profile) => profile.id !== id);
+        data.capacityProfiles
+          .sort((left, right) => left.position - right.position)
+          .forEach((profile, position) => {
+            profile.position = position;
+          });
+      }, 'Capacity profile deleted.');
+    },
+    moveCapacityProfile: async (id, direction) => {
+      await persist((data) => {
+        const profiles = [...data.capacityProfiles].sort(
+          (left, right) => left.position - right.position,
+        );
+        const index = profiles.findIndex((profile) => profile.id === id);
+        const target = index + direction;
+        if (index < 0 || target < 0 || target >= profiles.length) return;
+        [profiles[index], profiles[target]] = [profiles[target]!, profiles[index]!];
+        profiles.forEach((profile, position) => {
+          profile.position = position;
+        });
+        data.capacityProfiles = profiles;
+      });
     },
     setCapacityOverride: async (override) => {
       await persist((data) => {
@@ -360,6 +468,20 @@ export const usePlannerStore = create<PlannerStore>((set, get) => {
     },
     addPriority: async (priority) => {
       await persist((data) => {
+        if (
+          priority.type === 'task' &&
+          data.weeklyPriorities.some(
+            (item) => item.week === priority.week && item.taskId === priority.taskId,
+          )
+        )
+          return;
+        if (
+          priority.type === 'milestone' &&
+          data.weeklyPriorities.some(
+            (item) => item.week === priority.week && item.milestoneId === priority.milestoneId,
+          )
+        )
+          return;
         data.weeklyPriorities.push({
           id: createId('priority'),
           createdAt: new Date().toISOString(),
@@ -367,6 +489,73 @@ export const usePlannerStore = create<PlannerStore>((set, get) => {
           ...priority,
         });
       }, 'Priority added.');
+    },
+    updatePriority: async (id, patch) => {
+      await persist((data) => {
+        const priority = data.weeklyPriorities.find((candidate) => candidate.id === id);
+        if (priority) Object.assign(priority, patch);
+      });
+    },
+    removePriority: async (id) => {
+      await persist((data) => {
+        const removed = data.weeklyPriorities.find((candidate) => candidate.id === id);
+        data.weeklyPriorities = data.weeklyPriorities.filter((candidate) => candidate.id !== id);
+        if (removed) normalizePriorities(data.weeklyPriorities, removed.week);
+      }, 'Priority removed.');
+    },
+    movePriority: async (id, direction) => {
+      await persist((data) => {
+        const item = data.weeklyPriorities.find((candidate) => candidate.id === id);
+        if (!item) return;
+        const list = data.weeklyPriorities
+          .filter((candidate) => candidate.week === item.week)
+          .sort((left, right) => left.position - right.position);
+        const index = list.findIndex((candidate) => candidate.id === id);
+        const target = index + direction;
+        if (target < 0 || target >= list.length) return;
+        [list[index], list[target]] = [list[target]!, list[index]!];
+        list.forEach((priority, position) => {
+          priority.position = position;
+        });
+      });
+    },
+    copyPriorityToNextWeek: async (id) => {
+      await persist((data) => {
+        const priority = data.weeklyPriorities.find((candidate) => candidate.id === id);
+        if (!priority) return;
+        const nextWeek = format(addWeeks(parseISO(`${priority.week}-1`), 1), "RRRR-'W'II");
+        data.weeklyPriorities.push({
+          ...priority,
+          id: createId('priority'),
+          week: nextWeek,
+          position: data.weeklyPriorities.filter((candidate) => candidate.week === nextWeek).length,
+          createdAt: new Date().toISOString(),
+        });
+      }, 'Copied to next week.');
+    },
+    createPriorityGroup: async (name, max) => {
+      await persist((data) => {
+        data.priorityGroups.push({
+          id: createId('priority-group'),
+          name: name.trim(),
+          max,
+          position: data.priorityGroups.length,
+        });
+      }, 'Priority group created.');
+    },
+    updatePriorityGroup: async (id, patch) => {
+      await persist((data) => {
+        const group = data.priorityGroups.find((candidate) => candidate.id === id);
+        if (group) Object.assign(group, patch);
+      });
+    },
+    deletePriorityGroup: async (id) => {
+      await persist((data) => {
+        data.priorityGroups = data.priorityGroups.filter((candidate) => candidate.id !== id);
+        data.weeklyPriorities.forEach((priority) => {
+          if (priority.groupId === id) priority.groupId = null;
+        });
+      }, 'Priority group deleted.');
     },
     replaceData: async (data, message) => {
       const validation = parseAndMigrateImport(data);
@@ -423,4 +612,13 @@ function hasUserData(data: BandwidthExportV5): boolean {
   return Boolean(
     data.tasks.length || data.areas.length || data.projects.length || data.blocks.length,
   );
+}
+
+function normalizePriorities(priorities: WeeklyPriority[], week: string): void {
+  priorities
+    .filter((priority) => priority.week === week)
+    .sort((left, right) => left.position - right.position)
+    .forEach((priority, position) => {
+      priority.position = position;
+    });
 }

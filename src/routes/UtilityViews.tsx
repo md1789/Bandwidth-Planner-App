@@ -6,6 +6,7 @@ import type { BackupRecord, BandwidthExportV5, RecurrenceRule } from '../domain/
 import { parseAndMigrateImport, type ImportProblem } from '../domain/migrations/import';
 import { recurrenceText } from '../domain/recurrence/recurrence';
 import { TaskList } from '../features/tasks/TaskList';
+import { usePersistentFocusTimer } from '../features/focus/usePersistentFocusTimer';
 import { everydayRule, usePlannerStore } from '../store/usePlannerStore';
 import { toIsoDate } from '../utils/dates';
 import { PageTitle } from './TaskViews';
@@ -267,14 +268,8 @@ export function SomedayView() {
 export function FocusView() {
   const { taskId } = useParams();
   const { data, completeTask } = usePlannerStore();
-  const [seconds, setSeconds] = useState(0);
-  const [running, setRunning] = useState(false);
+  const timer = usePersistentFocusTimer(taskId);
   const [alternatives, setAlternatives] = useState(false);
-  useEffect(() => {
-    if (!running) return;
-    const timer = window.setInterval(() => setSeconds((value) => value + 1), 1000);
-    return () => window.clearInterval(timer);
-  }, [running]);
   const task = data?.tasks.find((item) => item.id === taskId);
   if (!task) return <Navigate to="/today" replace />;
   return (
@@ -287,9 +282,9 @@ export function FocusView() {
       <div className={`${styles.card} ${styles.padded}`}>
         <div className={styles.capacityNumbers}>
           <div>
-            <strong>
-              {String(Math.floor(seconds / 60)).padStart(2, '0')}:
-              {String(seconds % 60).padStart(2, '0')}
+            <strong aria-label="Focus elapsed time">
+              {String(Math.floor(timer.seconds / 60)).padStart(2, '0')}:
+              {String(timer.seconds % 60).padStart(2, '0')}
             </strong>
             <span>focused time</span>
           </div>
@@ -308,11 +303,16 @@ export function FocusView() {
           </p>
         )}
         <div className={styles.buttonRow}>
-          <button onClick={() => setRunning(!running)}>
-            {running ? 'Pause timer' : 'Start timer'}
-          </button>
+          <button onClick={timer.toggle}>{timer.running ? 'Pause timer' : 'Start timer'}</button>
+          <button onClick={timer.reset}>Reset timer</button>
           <button onClick={() => setAlternatives(!alternatives)}>This is too much</button>
-          <button className={styles.primaryButton} onClick={() => void completeTask(task.id)}>
+          <button
+            className={styles.primaryButton}
+            onClick={() => {
+              timer.clear();
+              void completeTask(task.id);
+            }}
+          >
             Mark done
           </button>
           <Link className={styles.button} to="/today">

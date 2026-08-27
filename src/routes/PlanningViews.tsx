@@ -5,6 +5,7 @@ import { calculateCapacity, capacitySummary, formatDuration } from '../domain/ca
 import { recommend } from '../domain/recommendations/recommendations';
 import { blocksOnDate } from '../domain/capacity/capacity';
 import { TaskList } from '../features/tasks/TaskList';
+import { WeeklyPriorities } from '../features/planning/WeeklyPriorities';
 import { usePlannerStore } from '../store/usePlannerStore';
 import { toIsoDate } from '../utils/dates';
 import { PageTitle } from './TaskViews';
@@ -143,29 +144,12 @@ export function TodayView() {
 }
 
 export function WeekView() {
-  const { data, openNewItem, addPriority } = usePlannerStore();
+  const { data, openNewItem, planTask } = usePlannerStore();
   const [weekOffset, setWeekOffset] = useState(0);
-  const [priorityText, setPriorityText] = useState('');
   if (!data) return null;
   const start = addWeeks(startOfWeek(new Date(), { weekStartsOn: 1 }), weekOffset);
   const days = Array.from({ length: 7 }, (_, index) => addDays(start, index));
   const weekKey = format(start, "RRRR-'W'II");
-  const priorities = data.weeklyPriorities.filter((priority) => priority.week === weekKey);
-  const addTextPriority = async (event: React.FormEvent) => {
-    event.preventDefault();
-    if (!priorityText.trim()) return;
-    await addPriority({
-      week: weekKey,
-      type: 'text',
-      taskId: null,
-      projectId: null,
-      milestoneId: null,
-      text: priorityText.trim(),
-      groupId: null,
-      done: false,
-    });
-    setPriorityText('');
-  };
   return (
     <>
       <PageTitle
@@ -182,29 +166,7 @@ export function WeekView() {
         </button>
         <button onClick={() => openNewItem('task')}>+ Add</button>
       </PageTitle>
-      <section className={styles.section}>
-        <div className={styles.sectionHeader}>
-          <h2>Weekly priorities</h2>
-          <span>{priorities.length}</span>
-        </div>
-        <div className={`${styles.card} ${styles.padded}`}>
-          {priorities.map((priority) => (
-            <div className={styles.projectLink} key={priority.id}>
-              {priority.done ? '✓ ' : '○ '}
-              {priority.text}
-            </div>
-          ))}
-          <form className={styles.inlineCreate} onSubmit={(event) => void addTextPriority(event)}>
-            <input
-              aria-label="Weekly priority"
-              value={priorityText}
-              onChange={(event) => setPriorityText(event.target.value)}
-              placeholder="What matters most this week?"
-            />
-            <button type="submit">Add</button>
-          </form>
-        </div>
-      </section>
+      <WeeklyPriorities week={weekKey} />
       <div className={styles.weekScroller}>
         <div className={styles.weekGrid}>
           {days.map((day) => {
@@ -214,7 +176,15 @@ export function WeekView() {
             );
             const blocks = blocksOnDate(date, data.blocks, data.blockExceptions);
             return (
-              <section className={styles.dayColumn} key={date}>
+              <section
+                className={styles.dayColumn}
+                key={date}
+                onDragOver={(event) => event.preventDefault()}
+                onDrop={(event) => {
+                  const id = event.dataTransfer.getData('text/bandwidth-task');
+                  if (id) void planTask(id, date);
+                }}
+              >
                 <div className={styles.dayHeader}>
                   <span>{format(day, 'EEE')}</span>
                   <strong>{format(day, 'd')}</strong>
@@ -228,6 +198,10 @@ export function WeekView() {
                   <div
                     className={styles.weekItem}
                     key={item.id}
+                    draggable
+                    onDragStart={(event) =>
+                      event.dataTransfer.setData('text/bandwidth-task', item.id)
+                    }
                     onClick={() => usePlannerStore.getState().openItem(item.id)}
                   >
                     {item.kind === 'reminder' ? '○ ' : ''}
@@ -235,6 +209,27 @@ export function WeekView() {
                     {item.estimateMin ? (
                       <div className={styles.quiet}>{item.estimateMin} min</div>
                     ) : null}
+                    <label
+                      className={styles.moveControl}
+                      onClick={(event) => event.stopPropagation()}
+                    >
+                      <span>Move</span>
+                      <select
+                        aria-label={`Move ${item.title}`}
+                        value={item.plannedDate ?? ''}
+                        onChange={(event) => void planTask(item.id, event.target.value || null)}
+                      >
+                        <option value="">Unplanned</option>
+                        {days.map((targetDay) => {
+                          const targetDate = toIsoDate(targetDay);
+                          return (
+                            <option value={targetDate} key={targetDate}>
+                              {format(targetDay, 'EEE d')}
+                            </option>
+                          );
+                        })}
+                      </select>
+                    </label>
                   </div>
                 ))}
                 <div className={styles.dayAdd}>

@@ -78,14 +78,42 @@
 .capture {
   display: flex;
   width: min(420px, 60%);
+  position: relative;
+}
+.capture select {
+  width: 92px;
+  border: 1px solid var(--line-2);
+  border-right: 0;
+  border-radius: var(--radius) 0 0 var(--radius);
+  background: var(--surface-2);
+  padding: 8px;
 }
 .capture input {
   flex: 1;
   min-width: 0;
   border: 1px solid var(--line-2);
-  border-radius: var(--radius) 0 0 var(--radius);
+  border-radius: 0;
   background: var(--surface);
   padding: 8px 11px;
+}
+.capturePreview {
+  position: absolute;
+  top: 43px;
+  left: 0;
+  z-index: 8;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  width: min(520px, 90vw);
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.captureWarning {
+  color: var(--warn);
+  font-size: 11px;
 }
 .capture button,
 .addButton {
@@ -370,6 +398,100 @@
   font-size: 11px;
   cursor: pointer;
 }
+.weekItem[draggable='true'] {
+  cursor: grab;
+}
+.weekItem[draggable='true']:active {
+  cursor: grabbing;
+}
+.moveControl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.moveControl select {
+  max-width: 78px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--surface);
+  font-size: 10px;
+}
+.priorityComposer {
+  display: grid;
+  grid-template-columns: 120px minmax(160px, 1fr) 130px auto;
+  gap: 7px;
+  margin-top: 12px;
+}
+.priorityComposer input,
+.priorityComposer select,
+.priorityGroup input,
+.priorityRow select {
+  min-width: 0;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 7px;
+}
+.priorityGroup {
+  margin: 10px 0;
+  padding: 10px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+.priorityGroup header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 6px;
+}
+.priorityGroup header > input {
+  font-weight: 650;
+}
+.priorityGroup header label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.priorityGroup header label input {
+  width: 56px;
+}
+.priorityGroup header button {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.priorityRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 120px auto;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+.priorityTitle {
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.gentleWarning {
+  margin: 5px 0;
+  padding: 7px 9px;
+  border-radius: 4px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 11px;
+}
 .filters {
   display: flex;
   flex-wrap: wrap;
@@ -453,6 +575,32 @@
   gap: 12px;
   align-items: center;
   border-bottom: 1px solid var(--line);
+}
+.scheduleSeries {
+  border-bottom: 1px solid var(--line);
+}
+.scheduleSeries:last-child {
+  border-bottom: 0;
+}
+.scheduleSeries .blockRow {
+  border-bottom: 0;
+}
+.occurrenceControls {
+  padding: 0 13px 13px 115px;
+}
+.occurrenceControls summary {
+  color: var(--accent);
+  cursor: pointer;
+  font-size: 11px;
+}
+.occurrenceControls .advanced {
+  margin-top: 10px;
+}
+.profileGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
 }
 .dataActions {
   display: grid;
@@ -701,6 +849,19 @@
   .weekGrid {
     grid-template-columns: repeat(7, 82vw);
     min-width: 574vw;
+  }
+  .priorityComposer {
+    grid-template-columns: 1fr 1fr;
+  }
+  .priorityRow {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .priorityRow > select,
+  .priorityRow > .rowActions {
+    grid-column: 2;
+  }
+  .occurrenceControls {
+    padding: 0 12px 12px;
   }
   .toast {
     right: 12px;

@@ -2,7 +2,8 @@ import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from '../components/layout/AppShell';
 import { AreasView, AreaView, ProjectView } from '../routes/AreaProjectViews';
-import { DataView, FocusView, ScheduleView, SomedayView } from '../routes/UtilityViews';
+import { DataView, FocusView, SomedayView } from '../routes/UtilityViews';
+import { ScheduleManager } from '../features/schedule/ScheduleManager';
 import { TodayView, WeekView } from '../routes/PlanningViews';
 import { TasksView, UpcomingView } from '../routes/TaskViews';
 import { usePlannerStore } from '../store/usePlannerStore';
@@ -56,7 +57,7 @@ export function App() {
           <Route path="areas" element={<AreasView />} />
           <Route path="areas/:areaId" element={<AreaView />} />
           <Route path="projects/:projectId" element={<ProjectView />} />
-          <Route path="schedule" element={<ScheduleView />} />
+          <Route path="schedule" element={<ScheduleManager />} />
           <Route path="someday" element={<SomedayView />} />
           <Route path="focus/:taskId" element={<FocusView />} />
           <Route path="data" element={<DataView />} />
