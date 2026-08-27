@@ -391,6 +391,67 @@ export function TaskEditor({ onClose }: { onClose: () => void }) {
                         onChange={(e) => updateDraft({ notes: e.target.value })}
                       />
                     </label>
+                    <fieldset className={styles.recurrence}>
+                      <legend>Steps</legend>
+                      {item.subtasks.map((subtask, index) => (
+                        <div className={styles.inlineCreate} key={subtask.id}>
+                          <input
+                            type="checkbox"
+                            aria-label={`Complete step ${index + 1}`}
+                            checked={subtask.done}
+                            onChange={(event) =>
+                              updateDraft({
+                                subtasks: item.subtasks.map((candidate) =>
+                                  candidate.id === subtask.id
+                                    ? { ...candidate, done: event.target.checked }
+                                    : candidate,
+                                ),
+                              })
+                            }
+                          />
+                          <input
+                            aria-label={`Step ${index + 1}`}
+                            value={subtask.title}
+                            onChange={(event) =>
+                              updateDraft({
+                                subtasks: item.subtasks.map((candidate) =>
+                                  candidate.id === subtask.id
+                                    ? { ...candidate, title: event.target.value }
+                                    : candidate,
+                                ),
+                              })
+                            }
+                          />
+                          <button
+                            type="button"
+                            aria-label={`Remove step ${index + 1}`}
+                            onClick={() =>
+                              updateDraft({
+                                subtasks: item.subtasks.filter(
+                                  (candidate) => candidate.id !== subtask.id,
+                                ),
+                              })
+                            }
+                          >
+                            ×
+                          </button>
+                        </div>
+                      ))}
+                      <button
+                        className={styles.disclosure}
+                        type="button"
+                        onClick={() =>
+                          updateDraft({
+                            subtasks: [
+                              ...item.subtasks,
+                              { id: crypto.randomUUID(), title: '', done: false },
+                            ],
+                          })
+                        }
+                      >
+                        + Add a step
+                      </button>
+                    </fieldset>
                     <label className={styles.field}>
                       <span>Definition of done</span>
                       <input
@@ -436,6 +497,33 @@ export function TaskEditor({ onClose }: { onClose: () => void }) {
                         />
                       </label>
                     )}
+                    <fieldset className={styles.recurrence}>
+                      <legend>Dependencies</legend>
+                      <p className={styles.quiet}>Blocked tasks stay out of recommendations.</p>
+                      {data.tasks
+                        .filter(
+                          (candidate) =>
+                            candidate.kind === 'task' &&
+                            candidate.id !== item.id &&
+                            candidate.status !== 'completed',
+                        )
+                        .map((candidate) => (
+                          <label key={candidate.id}>
+                            <input
+                              type="checkbox"
+                              checked={item.dependsOn.includes(candidate.id)}
+                              onChange={(event) =>
+                                updateDraft({
+                                  dependsOn: event.target.checked
+                                    ? [...item.dependsOn, candidate.id]
+                                    : item.dependsOn.filter((id) => id !== candidate.id),
+                                })
+                              }
+                            />{' '}
+                            {candidate.title}
+                          </label>
+                        ))}
+                    </fieldset>
                   </div>
                 )}
               </>

@@ -58,7 +58,9 @@ export function AreasView() {
               key={area.id}
               style={{ borderTopColor: area.accent, borderTopWidth: 3 }}
             >
-              <h2>{area.name}</h2>
+              <h2>
+                <Link to={`/areas/${area.id}`}>{area.name}</Link>
+              </h2>
               <p>{area.description || 'An ongoing part of life.'}</p>
               {data.projects
                 .filter((project) => project.areaId === area.id && project.status === 'active')
@@ -134,6 +136,99 @@ export function AreasView() {
           </form>
         </div>
       </section>
+    </>
+  );
+}
+
+export function AreaView() {
+  const { areaId } = useParams();
+  const { data, openNewItem, createProject, deleteArea } = usePlannerStore();
+  const [projectName, setProjectName] = useState('');
+  if (!data) return null;
+  const area = data.areas.find((candidate) => candidate.id === areaId);
+  if (!area) return <Navigate to="/areas" replace />;
+  const projects = data.projects.filter((project) => project.areaId === area.id);
+  const tasks = data.tasks.filter(
+    (task) => task.areaId === area.id && !task.projectId && task.status !== 'archived',
+  );
+  const blocks = data.blocks.filter((block) => block.areaId === area.id);
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!projectName.trim()) return;
+    await createProject({ name: projectName, areaId: area.id, outcome: '', targetDate: null });
+    setProjectName('');
+  };
+  return (
+    <>
+      <PageTitle
+        eyebrow="Area"
+        title={area.name}
+        detail={area.description || 'An ongoing part of life.'}
+      >
+        <button onClick={() => openNewItem('task', { areaId: area.id })}>+ Task</button>
+      </PageTitle>
+      <div className={styles.detailGrid}>
+        <div>
+          <section>
+            <div className={styles.sectionHeader}>
+              <h2>Projects</h2>
+              <span>{projects.length}</span>
+            </div>
+            <div className={styles.areaGrid}>
+              {projects.map((project) => (
+                <article className={`${styles.card} ${styles.areaCard}`} key={project.id}>
+                  <h3>
+                    <Link to={`/projects/${project.id}`}>{project.name}</Link>
+                  </h3>
+                  <p>{project.outcome || 'Outcome not defined yet.'}</p>
+                  <span className={styles.tag}>{project.status}</span>
+                </article>
+              ))}
+            </div>
+            <form
+              className={`${styles.card} ${styles.padded} ${styles.section}`}
+              onSubmit={(event) => void submit(event)}
+            >
+              <h2>New project in {area.name}</h2>
+              <div className={styles.inlineCreate}>
+                <input
+                  aria-label="Project name"
+                  value={projectName}
+                  onChange={(event) => setProjectName(event.target.value)}
+                  placeholder="Project name"
+                />
+                <button type="submit">Create</button>
+              </div>
+            </form>
+          </section>
+          <section className={styles.section}>
+            <div className={styles.sectionHeader}>
+              <h2>Loose tasks</h2>
+            </div>
+            <TaskList items={tasks} empty="No loose tasks in this area." />
+          </section>
+        </div>
+        <aside>
+          <section className={`${styles.card} ${styles.padded}`}>
+            <h2>Fixed commitments</h2>
+            {blocks.map((block) => (
+              <div className={styles.projectLink} key={block.id}>
+                {block.title} · {block.start}
+              </div>
+            ))}
+            {!blocks.length && <p className={styles.quiet}>No schedule blocks assigned here.</p>}
+          </section>
+          <button
+            className={`${styles.button} ${styles.dangerLink}`}
+            onClick={() => {
+              if (window.confirm('Delete this area and detach its projects, tasks, and blocks?'))
+                void deleteArea(area.id, { type: 'detach' });
+            }}
+          >
+            Delete area
+          </button>
+        </aside>
+      </div>
     </>
   );
 }

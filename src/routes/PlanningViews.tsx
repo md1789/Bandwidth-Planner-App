@@ -1,4 +1,5 @@
-import { addDays, format, startOfWeek } from 'date-fns';
+import { useState } from 'react';
+import { addDays, addWeeks, format, startOfWeek } from 'date-fns';
 import { Link } from 'react-router-dom';
 import { calculateCapacity, capacitySummary, formatDuration } from '../domain/capacity/capacity';
 import { recommend } from '../domain/recommendations/recommendations';
@@ -142,10 +143,29 @@ export function TodayView() {
 }
 
 export function WeekView() {
-  const { data, openNewItem } = usePlannerStore();
+  const { data, openNewItem, addPriority } = usePlannerStore();
+  const [weekOffset, setWeekOffset] = useState(0);
+  const [priorityText, setPriorityText] = useState('');
   if (!data) return null;
-  const start = startOfWeek(new Date(), { weekStartsOn: 1 });
+  const start = addWeeks(startOfWeek(new Date(), { weekStartsOn: 1 }), weekOffset);
   const days = Array.from({ length: 7 }, (_, index) => addDays(start, index));
+  const weekKey = format(start, "RRRR-'W'II");
+  const priorities = data.weeklyPriorities.filter((priority) => priority.week === weekKey);
+  const addTextPriority = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!priorityText.trim()) return;
+    await addPriority({
+      week: weekKey,
+      type: 'text',
+      taskId: null,
+      projectId: null,
+      milestoneId: null,
+      text: priorityText.trim(),
+      groupId: null,
+      done: false,
+    });
+    setPriorityText('');
+  };
   return (
     <>
       <PageTitle
@@ -153,8 +173,38 @@ export function WeekView() {
         title="This Week"
         detail={`${format(start, 'MMM d')}–${format(days.at(-1) ?? start, 'MMM d')}`}
       >
+        <button aria-label="Previous week" onClick={() => setWeekOffset((value) => value - 1)}>
+          ←
+        </button>
+        <button onClick={() => setWeekOffset(0)}>This week</button>
+        <button aria-label="Next week" onClick={() => setWeekOffset((value) => value + 1)}>
+          →
+        </button>
         <button onClick={() => openNewItem('task')}>+ Add</button>
       </PageTitle>
+      <section className={styles.section}>
+        <div className={styles.sectionHeader}>
+          <h2>Weekly priorities</h2>
+          <span>{priorities.length}</span>
+        </div>
+        <div className={`${styles.card} ${styles.padded}`}>
+          {priorities.map((priority) => (
+            <div className={styles.projectLink} key={priority.id}>
+              {priority.done ? '✓ ' : '○ '}
+              {priority.text}
+            </div>
+          ))}
+          <form className={styles.inlineCreate} onSubmit={(event) => void addTextPriority(event)}>
+            <input
+              aria-label="Weekly priority"
+              value={priorityText}
+              onChange={(event) => setPriorityText(event.target.value)}
+              placeholder="What matters most this week?"
+            />
+            <button type="submit">Add</button>
+          </form>
+        </div>
+      </section>
       <div className={styles.weekScroller}>
         <div className={styles.weekGrid}>
           {days.map((day) => {

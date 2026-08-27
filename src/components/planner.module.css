@@ -442,6 +442,10 @@
   min-width: 0;
   flex: 1;
 }
+.inlineCreate input[type='checkbox'] {
+  flex: 0;
+  width: auto;
+}
 .blockRow {
   padding: 13px;
   display: grid;

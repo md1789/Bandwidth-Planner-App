@@ -71,6 +71,7 @@ export function TasksView() {
       </div>
       <TaskList
         items={tasks}
+        showPlan
         empty={
           scope === 'unsorted'
             ? 'Quick captures will wait here until you give them a home.'

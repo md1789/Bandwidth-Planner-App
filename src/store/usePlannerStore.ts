@@ -2,11 +2,12 @@ import { addDays, format } from 'date-fns';
 import { create } from 'zustand';
 
 import demoFixture from '../db/fixtures/demo-v5.json';
-import { readExport, replacePlannerData } from '../db/repository';
+import { createBackup, readExport, replacePlannerData } from '../db/repository';
 import { blankExport, newWorkItem } from '../domain/entities/defaults';
 import type {
   Area,
   BandwidthExportV5,
+  CapacityOverride,
   ExportProject,
   ExportWorkItem,
   ItemKind,
@@ -47,6 +48,7 @@ interface PlannerStore {
   deleteTask: (id: string) => Promise<void>;
   planTask: (id: string, date: string | null) => Promise<void>;
   setEnergy: (energy: BandwidthExportV5['settings']['energy']) => Promise<void>;
+  setTheme: (theme: BandwidthExportV5['settings']['theme']) => Promise<void>;
   createArea: (name: string, description?: string) => Promise<Area>;
   deleteArea: (
     id: string,
@@ -62,6 +64,7 @@ interface PlannerStore {
   setNextAction: (projectId: string, taskId: string | null) => Promise<void>;
   createBlock: (patch: Omit<ScheduleBlock, 'id' | 'createdAt' | 'updatedAt'>) => Promise<void>;
   removeBlock: (id: string) => Promise<void>;
+  setCapacityOverride: (override: Omit<CapacityOverride, 'id'>) => Promise<void>;
   addPriority: (priority: Omit<WeeklyPriority, 'id' | 'createdAt' | 'position'>) => Promise<void>;
   replaceData: (data: BandwidthExportV5, message?: string) => Promise<void>;
   clearToast: () => void;
@@ -106,12 +109,20 @@ export const usePlannerStore = create<PlannerStore>((set, get) => {
       await initializePromise;
     },
     startBlank: async () => {
+      const current = get().data;
+      if (current?.meta.initialized && hasUserData(current)) {
+        await createBackup('Before reset to blank');
+      }
       const data = blankExport();
       data.meta.initialized = true;
       await replacePlannerData(data);
       set({ data, editor: null, toast: 'Your blank planner is ready.' });
     },
     loadDemo: async () => {
+      const current = get().data;
+      if (current?.meta.initialized && hasUserData(current)) {
+        await createBackup('Before demonstration data replacement');
+      }
       const parsed = parseAndMigrateImport(demoFixture);
       if (!parsed.ok) throw new Error('The demonstration fixture is invalid.');
       const data = shiftDemoToToday(parsed.data);
@@ -148,6 +159,9 @@ export const usePlannerStore = create<PlannerStore>((set, get) => {
       if (!editor || !editor.draft.title.trim()) return false;
       const item = structuredClone(editor.draft);
       item.title = item.title.trim();
+      item.subtasks = item.subtasks
+        .filter((subtask) => subtask.title.trim())
+        .map((subtask) => ({ ...subtask, title: subtask.title.trim() }));
       item.updatedAt = new Date().toISOString();
       if (item.projectId) {
         const project = get().data?.projects.find((candidate) => candidate.id === item.projectId);
@@ -220,6 +234,11 @@ export const usePlannerStore = create<PlannerStore>((set, get) => {
     setEnergy: async (energy) => {
       await persist((data) => {
         data.settings.energy = energy;
+      });
+    },
+    setTheme: async (theme) => {
+      await persist((data) => {
+        data.settings.theme = theme;
       });
     },
     createArea: async (name, description = '') => {
@@ -325,6 +344,20 @@ export const usePlannerStore = create<PlannerStore>((set, get) => {
       if (current)
         await get().replaceData(deleteScheduleBlock(current, id), 'Schedule block deleted.');
     },
+    setCapacityOverride: async (override) => {
+      await persist((data) => {
+        const index = data.capacityOverrides.findIndex((item) => item.date === override.date);
+        const value: CapacityOverride = {
+          id:
+            index >= 0
+              ? (data.capacityOverrides[index]?.id ?? createId('override'))
+              : createId('override'),
+          ...override,
+        };
+        if (index >= 0) data.capacityOverrides[index] = value;
+        else data.capacityOverrides.push(value);
+      }, 'Capacity adjustment saved.');
+    },
     addPriority: async (priority) => {
       await persist((data) => {
         data.weeklyPriorities.push({
@@ -384,4 +417,10 @@ function shiftDemoToToday(source: BandwidthExportV5): BandwidthExportV5 {
 function accentAt(index: number): string {
   const accents = ['#5a76a8', '#8a6592', '#94793c', '#a4664f', '#5f8562', '#9c6478'];
   return accents[index % accents.length] ?? '#5a76a8';
+}
+
+function hasUserData(data: BandwidthExportV5): boolean {
+  return Boolean(
+    data.tasks.length || data.areas.length || data.projects.length || data.blocks.length,
+  );
 }

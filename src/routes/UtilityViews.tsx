@@ -1,8 +1,8 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { format } from 'date-fns';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
-import { createBackup } from '../db/repository';
-import type { BandwidthExportV5, RecurrenceRule } from '../domain/entities/models';
+import { createBackup, readBackups } from '../db/repository';
+import type { BackupRecord, BandwidthExportV5, RecurrenceRule } from '../domain/entities/models';
 import { parseAndMigrateImport, type ImportProblem } from '../domain/migrations/import';
 import { recurrenceText } from '../domain/recurrence/recurrence';
 import { TaskList } from '../features/tasks/TaskList';
@@ -12,7 +12,7 @@ import { PageTitle } from './TaskViews';
 import styles from '../components/planner.module.css';
 
 export function ScheduleView() {
-  const { data, createBlock, removeBlock } = usePlannerStore();
+  const { data, createBlock, removeBlock, setCapacityOverride } = usePlannerStore();
   const [params] = useSearchParams();
   const [title, setTitle] = useState('');
   const [date, setDate] = useState(params.get('date') ?? toIsoDate(new Date()));
@@ -21,6 +21,13 @@ export function ScheduleView() {
   const [repeat, setRepeat] = useState(false);
   const [days, setDays] = useState<number[]>([2, 4]);
   const [subtracts, setSubtracts] = useState(true);
+  const [areaId, setAreaId] = useState('');
+  const [locationMode, setLocationMode] = useState<
+    'unspecified' | 'home' | 'work' | 'campus' | 'travel'
+  >('unspecified');
+  const [notes, setNotes] = useState('');
+  const [overrideReserve, setOverrideReserve] = useState('');
+  const [overrideMaximum, setOverrideMaximum] = useState('');
   if (!data) return null;
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -30,14 +37,14 @@ export function ScheduleView() {
       : null;
     await createBlock({
       title: title.trim(),
-      areaId: null,
+      areaId: areaId || null,
       date: repeat ? null : date,
       recurrence,
       start,
       end,
-      locationMode: 'unspecified',
+      locationMode,
       subtractsCapacity: subtracts,
-      notes: '',
+      notes,
     });
     setTitle('');
   };
@@ -102,6 +109,32 @@ export function ScheduleView() {
           </div>
           <div className={styles.formGrid}>
             <label className={styles.field}>
+              <span>Area</span>
+              <select value={areaId} onChange={(event) => setAreaId(event.target.value)}>
+                <option value="">No area</option>
+                {data.areas.map((area) => (
+                  <option key={area.id} value={area.id}>
+                    {area.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className={styles.field}>
+              <span>Location</span>
+              <select
+                value={locationMode}
+                onChange={(event) => setLocationMode(event.target.value as typeof locationMode)}
+              >
+                <option value="unspecified">Not specified</option>
+                <option value="home">Home</option>
+                <option value="work">Work</option>
+                <option value="campus">Campus</option>
+                <option value="travel">Travel</option>
+              </select>
+            </label>
+          </div>
+          <div className={styles.formGrid}>
+            <label className={styles.field}>
               <span>Starts</span>
               <input type="time" value={start} onChange={(e) => setStart(e.target.value)} />
             </label>
@@ -150,6 +183,10 @@ export function ScheduleView() {
             />{' '}
             Subtract this from discretionary capacity
           </label>
+          <label className={styles.field}>
+            <span>Notes</span>
+            <textarea rows={2} value={notes} onChange={(event) => setNotes(event.target.value)} />
+          </label>
           <div className={styles.buttonRow}>
             <button
               className={styles.primaryButton}
@@ -161,6 +198,51 @@ export function ScheduleView() {
           </div>
         </form>
       </div>
+      <section className={`${styles.card} ${styles.padded} ${styles.section}`}>
+        <h2>One-day capacity adjustment</h2>
+        <p className={styles.quiet}>
+          Leave a field blank to inherit it from the normal day profile.
+        </p>
+        <div className={styles.formGrid}>
+          <label className={styles.field}>
+            <span>Date</span>
+            <input type="date" value={date} onChange={(event) => setDate(event.target.value)} />
+          </label>
+          <label className={styles.field}>
+            <span>Reserve minutes</span>
+            <input
+              type="number"
+              min="0"
+              value={overrideReserve}
+              onChange={(event) => setOverrideReserve(event.target.value)}
+            />
+          </label>
+          <label className={styles.field}>
+            <span>Maximum planned minutes</span>
+            <input
+              type="number"
+              min="0"
+              value={overrideMaximum}
+              onChange={(event) => setOverrideMaximum(event.target.value)}
+            />
+          </label>
+        </div>
+        <button
+          className={styles.button}
+          onClick={() =>
+            void setCapacityOverride({
+              date,
+              windowStart: null,
+              windowEnd: null,
+              reserveMin: overrideReserve ? Number(overrideReserve) : null,
+              maxPlannedMin: overrideMaximum ? Number(overrideMaximum) : null,
+              note: '',
+            })
+          }
+        >
+          Save adjustment
+        </button>
+      </section>
     </>
   );
 }
@@ -185,6 +267,14 @@ export function SomedayView() {
 export function FocusView() {
   const { taskId } = useParams();
   const { data, completeTask } = usePlannerStore();
+  const [seconds, setSeconds] = useState(0);
+  const [running, setRunning] = useState(false);
+  const [alternatives, setAlternatives] = useState(false);
+  useEffect(() => {
+    if (!running) return;
+    const timer = window.setInterval(() => setSeconds((value) => value + 1), 1000);
+    return () => window.clearInterval(timer);
+  }, [running]);
   const task = data?.tasks.find((item) => item.id === taskId);
   if (!task) return <Navigate to="/today" replace />;
   return (
@@ -195,6 +285,15 @@ export function FocusView() {
         detail={task.definitionOfDone ? `Done means: ${task.definitionOfDone}` : undefined}
       />
       <div className={`${styles.card} ${styles.padded}`}>
+        <div className={styles.capacityNumbers}>
+          <div>
+            <strong>
+              {String(Math.floor(seconds / 60)).padStart(2, '0')}:
+              {String(seconds % 60).padStart(2, '0')}
+            </strong>
+            <span>focused time</span>
+          </div>
+        </div>
         {task.firstAction && (
           <>
             <span className={styles.eyebrow}>First physical action</span>
@@ -209,6 +308,10 @@ export function FocusView() {
           </p>
         )}
         <div className={styles.buttonRow}>
+          <button onClick={() => setRunning(!running)}>
+            {running ? 'Pause timer' : 'Start timer'}
+          </button>
+          <button onClick={() => setAlternatives(!alternatives)}>This is too much</button>
           <button className={styles.primaryButton} onClick={() => void completeTask(task.id)}>
             Mark done
           </button>
@@ -216,17 +319,33 @@ export function FocusView() {
             Back to today
           </Link>
         </div>
+        {alternatives && (
+          <div className={`${styles.advanced} ${styles.section}`}>
+            <strong>Make the next step gentler</strong>
+            {task.minTitle && <p>Try the minimum version: {task.minTitle}.</p>}
+            <p>
+              {task.firstAction
+                ? `Only do this first: ${task.firstAction}`
+                : 'Add one small physical first action in task details.'}
+            </p>
+            <Link to="/today">Find something that better fits today’s energy</Link>
+          </div>
+        )}
       </div>
     </div>
   );
 }
 
 export function DataView() {
-  const { data, replaceData, startBlank, loadDemo } = usePlannerStore();
+  const { data, replaceData, startBlank, loadDemo, setTheme } = usePlannerStore();
   const inputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<BandwidthExportV5 | null>(null);
   const [problems, setProblems] = useState<ImportProblem[]>([]);
   const [sourceVersion, setSourceVersion] = useState<number | null>(null);
+  const [backups, setBackups] = useState<BackupRecord[]>([]);
+  useEffect(() => {
+    void readBackups().then(setBackups);
+  }, [data]);
   if (!data) return null;
   const exportData = () => {
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -277,6 +396,22 @@ export function DataView() {
         title="Data & settings"
         detail="Your planner lives in IndexedDB in this browser."
       />
+      <section className={`${styles.card} ${styles.padded}`}>
+        <h2>Appearance</h2>
+        <label className={styles.field}>
+          <span>Theme</span>
+          <select
+            value={data.settings.theme}
+            onChange={(event) =>
+              void setTheme(event.target.value as BandwidthExportV5['settings']['theme'])
+            }
+          >
+            <option value="system">Follow this device</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </label>
+      </section>
       <div className={styles.dataActions}>
         <article className={styles.card}>
           <h2>Export a backup</h2>
@@ -325,6 +460,36 @@ export function DataView() {
           </button>
         </article>
       </div>
+      {backups.length > 0 && (
+        <section className={`${styles.card} ${styles.padded} ${styles.section}`}>
+          <h2>Recent local backups</h2>
+          <p className={styles.quiet}>
+            Backups stay in this browser and are created before imports, resets, and demo
+            replacement.
+          </p>
+          {backups.slice(0, 5).map((backup) => (
+            <div className={styles.blockRow} key={backup.id}>
+              <span>{format(new Date(backup.takenAt), 'MMM d, HH:mm')}</span>
+              <span>{backup.reason}</span>
+              <button
+                className={styles.button}
+                onClick={() => {
+                  if (
+                    window.confirm(
+                      'Restore this backup? The current planner will be backed up first.',
+                    )
+                  )
+                    void createBackup('Before backup restore').then(() =>
+                      replaceData(backup.state, 'Backup restored.'),
+                    );
+                }}
+              >
+                Restore
+              </button>
+            </div>
+          ))}
+        </section>
+      )}
       {preview && (
         <section className={`${styles.card} ${styles.padded} ${styles.section}`}>
           <h2>Import preview</h2>

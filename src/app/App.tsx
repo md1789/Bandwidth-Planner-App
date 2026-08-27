@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from '../components/layout/AppShell';
-import { AreasView, ProjectView } from '../routes/AreaProjectViews';
+import { AreasView, AreaView, ProjectView } from '../routes/AreaProjectViews';
 import { DataView, FocusView, ScheduleView, SomedayView } from '../routes/UtilityViews';
 import { TodayView, WeekView } from '../routes/PlanningViews';
 import { TasksView, UpcomingView } from '../routes/TaskViews';
@@ -13,6 +13,9 @@ export function App() {
   useEffect(() => {
     void initialize();
   }, [initialize]);
+  useEffect(() => {
+    if (data) document.documentElement.dataset.theme = data.settings.theme;
+  }, [data]);
   if (loading) return <main className={styles.center}>Opening your local planner…</main>;
   if (error || !data)
     return (
@@ -51,6 +54,7 @@ export function App() {
           <Route path="upcoming" element={<UpcomingView />} />
           <Route path="tasks" element={<TasksView />} />
           <Route path="areas" element={<AreasView />} />
+          <Route path="areas/:areaId" element={<AreaView />} />
           <Route path="projects/:projectId" element={<ProjectView />} />
           <Route path="schedule" element={<ScheduleView />} />
           <Route path="someday" element={<SomedayView />} />

@@ -52,6 +52,7 @@ export function TaskList({
                 {area && <span>{area.name}</span>}
                 {project && <span>{project.name}</span>}
                 {item.recurrence && <span>{recurrenceText(item.recurrence)}</span>}
+                {item.plannedDate && <span>planned {item.plannedDate}</span>}
                 {item.deadline && <span>due {item.deadline}</span>}
               </div>
             </div>
