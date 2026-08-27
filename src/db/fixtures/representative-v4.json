@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 4,
+  "meta": {
+    "createdAt": "2026-01-01T12:00:00.000Z",
+    "updatedAt": "2026-01-01T12:00:00.000Z",
+    "initialized": true,
+    "seededFrom": null
+  },
+  "settings": {
+    "theme": "light",
+    "energy": "functional",
+    "weekStartsOn": 1,
+    "lastView": "tasks"
+  },
+  "areas": [
+    {
+      "id": "v4-area",
+      "name": "Life admin",
+      "description": "",
+      "accent": "#94793c",
+      "position": 0,
+      "archived": false,
+      "createdAt": "2026-01-01T12:00:00.000Z",
+      "updatedAt": "2026-01-01T12:00:00.000Z"
+    }
+  ],
+  "projects": [],
+  "tasks": [
+    {
+      "id": "v4-task",
+      "title": "An inbox capture",
+      "notes": "",
+      "areaId": null,
+      "projectId": null,
+      "status": "inbox",
+      "deadline": null,
+      "plannedDate": null,
+      "plannedStart": null,
+      "estimateMin": null,
+      "energy": "moderate",
+      "activation": "normal",
+      "priority": "normal",
+      "definitionOfDone": "",
+      "firstAction": "",
+      "minTitle": "",
+      "minEstimateMin": null,
+      "subtasks": [],
+      "dependsOn": [],
+      "waitingFor": "",
+      "recurrence": null,
+      "recurrenceBasis": "scheduled",
+      "lastCompletedAt": null,
+      "completions": [],
+      "createdAt": "2026-01-01T12:00:00.000Z",
+      "updatedAt": "2026-01-01T12:00:00.000Z",
+      "completedAt": null
+    }
+  ],
+  "blocks": [],
+  "blockExceptions": [],
+  "capacityProfiles": [
+    {
+      "id": "cp_default",
+      "name": "Default day",
+      "days": [0, 1, 2, 3, 4, 5, 6],
+      "windowStart": "17:00",
+      "windowEnd": "22:00",
+      "reserveMin": 45,
+      "maxPlannedMin": null,
+      "note": "",
+      "position": 999
+    }
+  ],
+  "capacityOverrides": [],
+  "outcomeCategories": [{ "id": "v4-group", "name": "Life", "max": 2, "position": 0 }],
+  "weeklyOutcomes": [
+    {
+      "id": "v4-priority",
+      "week": "2026-W01",
+      "type": "task",
+      "taskId": "v4-task",
+      "projectId": null,
+      "milestoneId": null,
+      "text": "",
+      "categoryId": "v4-group",
+      "position": 0,
+      "done": false,
+      "createdAt": "2026-01-01T12:00:00.000Z"
+    }
+  ]
+}

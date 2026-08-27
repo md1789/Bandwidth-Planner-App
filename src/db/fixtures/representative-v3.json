@@ -1,0 +1,39 @@
+{
+  "v": 3,
+  "projects": [
+    {
+      "id": "legacy-project-1",
+      "area": "school",
+      "name": "Legacy course",
+      "outcome": "The course is complete.",
+      "target": "2026-05-15",
+      "milestones": [{ "id": "legacy-ms-1", "t": "Submit paper", "done": false }],
+      "ideas": ["Try office hours"]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "legacy-task-1",
+      "title": "Read legacy paper",
+      "area": "school",
+      "project": "legacy-project-1",
+      "status": "todo",
+      "planned": "2026-02-02",
+      "deadline": "2026-02-05",
+      "est": 45,
+      "energy": "moderate",
+      "activation": "normal",
+      "priority": "high",
+      "subtasks": [{ "id": "legacy-sub-1", "t": "Read abstract", "done": false }]
+    }
+  ],
+  "settings": {
+    "theme": "system",
+    "energy": "functional",
+    "workStart": "08:00",
+    "workEnd": "17:00",
+    "workDays": [1, 2, 3, 4, 5],
+    "eveningEnd": "22:00",
+    "reserveMin": 45
+  }
+}

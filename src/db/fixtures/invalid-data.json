@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 5,
+  "meta": {
+    "createdAt": "not-a-timestamp",
+    "updatedAt": "also-invalid",
+    "initialized": true,
+    "seededFrom": null
+  },
+  "settings": {
+    "theme": "neon",
+    "energy": "impossible",
+    "weekStartsOn": 12,
+    "lastView": "today"
+  },
+  "areas": "not an array",
+  "projects": [],
+  "tasks": [],
+  "blocks": [],
+  "blockExceptions": [],
+  "capacityProfiles": [],
+  "capacityOverrides": [],
+  "priorityGroups": [],
+  "weeklyPriorities": []
+}

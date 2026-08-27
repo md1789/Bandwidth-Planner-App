@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 5,
+  "meta": {
+    "createdAt": "2026-01-01T12:00:00.000Z",
+    "updatedAt": "2026-01-01T12:00:00.000Z",
+    "initialized": true,
+    "seededFrom": null
+  },
+  "settings": {
+    "theme": "system",
+    "energy": "functional",
+    "weekStartsOn": 1,
+    "lastView": "today",
+    "recommendationWeights": {
+      "plannedForToday": 3,
+      "plannedEarlier": 2,
+      "deadlineProximity": 2.2,
+      "deadlinePassed": 1,
+      "priorityHigh": 0.8,
+      "priorityLow": -0.5,
+      "energyFit": 1,
+      "activationFit": 0.7,
+      "fitsAvailable": 0.9,
+      "routineDue": 1.2,
+      "isProjectNext": 0.4
+    }
+  },
+  "areas": [],
+  "projects": [],
+  "tasks": [
+    {
+      "id": "broken-task",
+      "kind": "task",
+      "unsorted": false,
+      "title": "Broken reference task",
+      "notes": "",
+      "areaId": "missing-area",
+      "projectId": "missing-project",
+      "status": "actionable",
+      "deadline": null,
+      "plannedDate": null,
+      "plannedStart": null,
+      "estimateMin": 10,
+      "energy": "low",
+      "activation": "easy",
+      "priority": "normal",
+      "definitionOfDone": "",
+      "firstAction": "",
+      "minTitle": "",
+      "minEstimateMin": null,
+      "subtasks": [],
+      "dependsOn": ["missing-task"],
+      "waitingFor": "",
+      "recurrence": null,
+      "recurrenceBasis": "scheduled",
+      "lastCompletedAt": null,
+      "completions": [],
+      "createdAt": "2026-01-01T12:00:00.000Z",
+      "updatedAt": "2026-01-01T12:00:00.000Z",
+      "completedAt": null
+    }
+  ],
+  "blocks": [],
+  "blockExceptions": [],
+  "capacityProfiles": [
+    {
+      "id": "cp_default",
+      "name": "Default day",
+      "days": [0, 1, 2, 3, 4, 5, 6],
+      "windowStart": "17:00",
+      "windowEnd": "22:00",
+      "reserveMin": 45,
+      "maxPlannedMin": null,
+      "note": "",
+      "position": 999
+    }
+  ],
+  "capacityOverrides": [],
+  "priorityGroups": [],
+  "weeklyPriorities": [
+    {
+      "id": "broken-priority",
+      "week": "2026-W01",
+      "type": "task",
+      "taskId": "missing-task",
+      "projectId": null,
+      "milestoneId": null,
+      "text": "",
+      "groupId": null,
+      "position": 0,
+      "done": false,
+      "createdAt": "2026-01-01T12:00:00.000Z"
+    }
+  ]
+}

@@ -1,0 +1,200 @@
+{
+  "schemaVersion": 5,
+  "meta": {
+    "createdAt": "2026-01-01T12:00:00.000Z",
+    "updatedAt": "2026-01-01T12:00:00.000Z",
+    "initialized": true,
+    "seededFrom": "demonstration data fixture"
+  },
+  "settings": {
+    "theme": "system",
+    "energy": "functional",
+    "weekStartsOn": 1,
+    "lastView": "today",
+    "recommendationWeights": {
+      "plannedForToday": 3,
+      "plannedEarlier": 2,
+      "deadlineProximity": 2.2,
+      "deadlinePassed": 1,
+      "priorityHigh": 0.8,
+      "priorityLow": -0.5,
+      "energyFit": 1,
+      "activationFit": 0.7,
+      "fitsAvailable": 0.9,
+      "routineDue": 1.2,
+      "isProjectNext": 0.4
+    }
+  },
+  "areas": [
+    {
+      "id": "area_demo_coursework",
+      "name": "Coursework",
+      "description": "A small workspace for exploring Bandwidth",
+      "accent": "#5a76a8",
+      "position": 0,
+      "archived": false,
+      "createdAt": "2026-01-01T12:00:00.000Z",
+      "updatedAt": "2026-01-01T12:00:00.000Z"
+    }
+  ],
+  "projects": [
+    {
+      "id": "project_demo_course",
+      "areaId": "area_demo_coursework",
+      "name": "Course A",
+      "outcome": "Every assignment submitted without an all-nighter.",
+      "targetDate": "2026-05-15",
+      "status": "active",
+      "position": 0,
+      "milestones": [
+        {
+          "id": "milestone_demo_assignment",
+          "title": "Assignment 1",
+          "done": false,
+          "completedAt": null,
+          "position": 0
+        }
+      ],
+      "ideas": [
+        {
+          "id": "idea_demo_study",
+          "text": "Try a study session at the library",
+          "createdAt": "2026-01-01T12:00:00.000Z"
+        }
+      ],
+      "nextActionTaskId": "task_demo_read",
+      "createdAt": "2026-01-01T12:00:00.000Z",
+      "updatedAt": "2026-01-01T12:00:00.000Z"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "task_demo_read",
+      "kind": "task",
+      "unsorted": false,
+      "title": "Read the assigned paper",
+      "notes": "",
+      "areaId": "area_demo_coursework",
+      "projectId": "project_demo_course",
+      "status": "actionable",
+      "deadline": "2026-02-05",
+      "plannedDate": "2026-02-03",
+      "plannedStart": null,
+      "estimateMin": 45,
+      "energy": "moderate",
+      "activation": "normal",
+      "priority": "high",
+      "definitionOfDone": "The paper is read and three notes exist.",
+      "firstAction": "Open the paper and read the abstract.",
+      "minTitle": "Read the abstract and figures",
+      "minEstimateMin": 10,
+      "subtasks": [{ "id": "subtask_demo_abstract", "title": "Read abstract", "done": false }],
+      "dependsOn": [],
+      "waitingFor": "",
+      "recurrence": null,
+      "recurrenceBasis": "scheduled",
+      "lastCompletedAt": null,
+      "completions": [],
+      "createdAt": "2026-01-01T12:00:00.000Z",
+      "updatedAt": "2026-01-01T12:00:00.000Z",
+      "completedAt": null
+    },
+    {
+      "id": "reminder_demo_permit",
+      "kind": "reminder",
+      "unsorted": false,
+      "title": "Renew the parking permit",
+      "notes": "",
+      "areaId": null,
+      "projectId": null,
+      "status": "actionable",
+      "deadline": null,
+      "plannedDate": "2026-02-04",
+      "plannedStart": "09:00",
+      "estimateMin": null,
+      "energy": "moderate",
+      "activation": "normal",
+      "priority": "normal",
+      "definitionOfDone": "",
+      "firstAction": "",
+      "minTitle": "",
+      "minEstimateMin": null,
+      "subtasks": [],
+      "dependsOn": [],
+      "waitingFor": "",
+      "recurrence": null,
+      "recurrenceBasis": "scheduled",
+      "lastCompletedAt": null,
+      "completions": [],
+      "createdAt": "2026-01-01T12:00:00.000Z",
+      "updatedAt": "2026-01-01T12:00:00.000Z",
+      "completedAt": null
+    }
+  ],
+  "blocks": [
+    {
+      "id": "block_demo_class",
+      "title": "Course lecture",
+      "areaId": "area_demo_coursework",
+      "date": null,
+      "recurrence": {
+        "freq": "weekly",
+        "interval": 1,
+        "weekdays": [2, 4],
+        "monthMode": "day",
+        "monthDay": 1,
+        "start": "2026-01-01",
+        "end": null
+      },
+      "start": "16:30",
+      "end": "17:45",
+      "locationMode": "campus",
+      "subtractsCapacity": true,
+      "notes": "One Tuesday/Thursday series.",
+      "createdAt": "2026-01-01T12:00:00.000Z",
+      "updatedAt": "2026-01-01T12:00:00.000Z"
+    }
+  ],
+  "blockExceptions": [],
+  "capacityProfiles": [
+    {
+      "id": "cp_demo_weekday",
+      "name": "Ordinary weekday",
+      "days": [1, 2, 3, 4, 5],
+      "windowStart": "17:30",
+      "windowEnd": "22:00",
+      "reserveMin": 45,
+      "maxPlannedMin": null,
+      "note": "",
+      "position": 0
+    },
+    {
+      "id": "cp_default",
+      "name": "Default day",
+      "days": [0, 1, 2, 3, 4, 5, 6],
+      "windowStart": "10:00",
+      "windowEnd": "21:00",
+      "reserveMin": 180,
+      "maxPlannedMin": 360,
+      "note": "",
+      "position": 999
+    }
+  ],
+  "capacityOverrides": [],
+  "priorityGroups": [{ "id": "group_demo_school", "name": "School", "max": 3, "position": 0 }],
+  "weeklyPriorities": [
+    {
+      "id": "priority_demo_milestone",
+      "week": "2026-W06",
+      "type": "milestone",
+      "taskId": null,
+      "projectId": "project_demo_course",
+      "milestoneId": "milestone_demo_assignment",
+      "text": "",
+      "groupId": "group_demo_school",
+      "position": 0,
+      "done": false,
+      "createdAt": "2026-01-01T12:00:00.000Z"
+    }
+  ]
+}

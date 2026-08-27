@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 5,
+  "meta": {
+    "createdAt": "2026-01-01T12:00:00.000Z",
+    "updatedAt": "2026-01-01T12:00:00.000Z",
+    "initialized": true,
+    "seededFrom": null
+  },
+  "settings": {
+    "theme": "system",
+    "energy": "functional",
+    "weekStartsOn": 1,
+    "lastView": "today",
+    "recommendationWeights": {
+      "plannedForToday": 3,
+      "plannedEarlier": 2,
+      "deadlineProximity": 2.2,
+      "deadlinePassed": 1,
+      "priorityHigh": 0.8,
+      "priorityLow": -0.5,
+      "energyFit": 1,
+      "activationFit": 0.7,
+      "fitsAvailable": 0.9,
+      "routineDue": 1.2,
+      "isProjectNext": 0.4
+    }
+  },
+  "areas": [],
+  "projects": [],
+  "tasks": [],
+  "blocks": [],
+  "blockExceptions": [],
+  "capacityProfiles": [
+    {
+      "id": "cp_default",
+      "name": "Default day",
+      "days": [0, 1, 2, 3, 4, 5, 6],
+      "windowStart": "17:00",
+      "windowEnd": "22:00",
+      "reserveMin": 45,
+      "maxPlannedMin": null,
+      "note": "Applies to any day without a more specific profile.",
+      "position": 999
+    }
+  ],
+  "capacityOverrides": [],
+  "priorityGroups": [],
+  "weeklyPriorities": []
+}

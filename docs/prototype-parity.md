@@ -1,6 +1,6 @@
 # Bandwidth prototype parity audit
 
-Status: phases 1–2 complete; domain implementation is next.
+Status: phases 1–3 complete; recurrence, capacity, and recommendation engines are next.
 
 Authoritative reference: `docs/reference/bandwidthv3.html` (schema version 5).
 
@@ -364,18 +364,18 @@ Status legend: `[x]` audited/decided, `[ ]` not implemented, and `[~]` intention
 - [x] Navigation and keyboard behavior catalogued.
 - [x] Creation, editing, completion, deletion, recurrence, capacity, scoring, transfer, demo, and responsive behavior catalogued.
 - [x] Prototype defects separated from required parity.
-- [ ] React feature/domain boundaries documented in `docs/architecture.md`.
-- [ ] Normalized Dexie schema and export-shape mapping documented in `docs/data-model.md`.
+- [x] React feature/domain boundaries documented in `docs/architecture.md`.
+- [x] Normalized Dexie schema and export-shape mapping documented in `docs/data-model.md`.
 
 ### Data and domain
 
-- [ ] Strict TypeScript domain types and exhaustive Zod schemas.
-- [ ] Stable IDs/timestamps/order/archive/status preserved.
-- [ ] Dexie tables, transactions, versions, and explicit migrations.
-- [ ] Fixtures: blank v5, demo v5, representative v3, representative v4, invalid, and broken references.
-- [ ] Full referential-integrity validation and explicit deletion policies.
-- [ ] No orphan task/project/milestone/dependency/exception/priority/next-action references.
-- [ ] Completion history normalized without losing export compatibility.
+- [x] Strict TypeScript domain types and exhaustive Zod schemas.
+- [x] Stable IDs/timestamps/order/archive/status preserved.
+- [x] Dexie tables, transactions, versions, and explicit migrations.
+- [x] Fixtures: blank v5, demo v5, representative v3, representative v4, invalid, and broken references.
+- [x] Full referential-integrity validation and explicit deletion policies.
+- [x] No orphan task/project/milestone/dependency/exception/priority/next-action references.
+- [x] Completion history normalized without losing export compatibility.
 
 ### Recurrence, capacity, and recommendations
 
@@ -451,3 +451,18 @@ These phases follow the requested order. Each ends with relevant tests, type-che
 - A generated-service-worker PWA baseline, manifest, and application mark build successfully: complete.
 - `npm run format:check`, `npm run typecheck`, `npm run lint`, `npm run test`, and `npm run build`: passing.
 - Product routes and domain behavior: intentionally deferred to subsequent phases.
+
+## Phase 3 gate
+
+- Version-5 domain entities, defaults, and distinct task/reminder discriminator: complete.
+- Normalized Dexie schema for metadata, settings, areas, projects, milestones, ideas, work items,
+  subtasks, dependencies, completions, schedule, capacity, priorities, and backups: complete.
+- Lossless normalized-table ↔ human-readable-v5 serialization, including stable task ordering:
+  complete.
+- Explicit v3/v4/v5 import migration with source-ID preservation and unknown-version rejection:
+  complete.
+- Full-field Zod parsing plus cross-record reference validation: complete.
+- Centralized task/project/area/milestone deletion and weekly-priority cleanup: complete.
+- Required blank/demo/v3/v4/invalid/broken-reference fixtures: complete.
+- Architecture and data-model documentation: complete.
+- Unit/persistence tests: 14 passing; type-check, lint, formatting, and production build passing.
