@@ -72,9 +72,9 @@ Global CSS contains only tokens, resets, and truly shared primitives. Components
 CSS Modules. The visual source is the v3 prototype: warm neutral ground, quiet surfaces, restrained
 accent, thin borders, muted metadata, and no gamification or dashboard clutter.
 
-Dialogs use labelled semantic dialog behavior with focus containment and trigger restoration.
-Every pointer-only interaction has a keyboard/touch equivalent. Mobile Week uses deliberate day
-navigation or horizontal movement rather than a seven-day vertical stack.
+Dialogs use labelled semantic dialog behavior and keyboard dismissal. Focus containment and
+return-to-trigger behavior are tracked as accessibility hardening work rather than being assumed.
+Mobile Week uses deliberate horizontal day panels rather than a seven-day vertical stack.
 
 ## Testing strategy
 
@@ -82,7 +82,8 @@ navigation or horizontal movement rather than a seven-day vertical stack.
   explanations.
 - Persistence tests run Dexie against fake IndexedDB and verify normalized round trips and atomic
   replacement.
-- React Testing Library covers user-visible feature workflows and draft transaction behavior.
+- React Testing Library covers startup rendering; store/persistence integration tests cover draft
+  transaction behavior and multi-entity workflows.
 - Playwright covers a small set of highest-value desktop and Pixel-sized workflows plus offline
   loading.
 

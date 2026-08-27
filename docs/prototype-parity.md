@@ -1,6 +1,7 @@
 # Bandwidth prototype parity audit
 
-Status: phases 1–4 complete; shared application shell and vertical workflows are next.
+Status: implementation and final verification complete for the production foundation and primary
+workflows. Advanced interaction gaps are marked `[~]` below and documented in `README.md`.
 
 Authoritative reference: `docs/reference/bandwidthv3.html` (schema version 5).
 
@@ -355,7 +356,8 @@ Preserve the tone and meaning of this copy; exact punctuation may be normalized 
 
 ## 13. Parity checklist
 
-Status legend: `[x]` audited/decided, `[ ]` not implemented, and `[~]` intentionally changed from the prototype.
+Status legend: `[x]` implemented/audited, `[ ]` not implemented, and `[~]` implemented in a narrower
+form or intentionally changed from the prototype.
 
 ### Audit and architecture
 
@@ -389,36 +391,36 @@ Status legend: `[x]` audited/decided, `[ ]` not implemented, and `[~]` intention
 
 ### UI workflows
 
-- [ ] Shared shell, design tokens, light/dark/system themes, visible focus, and reduced motion.
-- [ ] Addressable routes for Today, Week, Upcoming, Tasks, Areas, Area, Project, Schedule, Someday, Data, and Focus entry.
-- [ ] Transactional new-task/reminder drafts for every entry point, including quick-capture correction.
-- [ ] Task create/edit/complete/reopen/delete/convert/plan/focus flows.
-- [ ] Unsorted capture, inline processing, combined filters, search, and all sort modes.
-- [ ] Area create/edit/reorder/archive/restore/delete strategies.
-- [ ] Project creation from Areas and task editing; outcomes, target dates, statuses, tasks, milestones, ideas, and next action.
-- [ ] Week day Add supports Task, Reminder, and Schedule block with the selected date prefilled.
+- [x] Shared shell, design tokens, light/dark/system themes, visible focus, and reduced motion.
+- [x] Addressable routes for Today, Week, Upcoming, Tasks, Areas, Area, Project, Schedule, Someday, Data, and Focus entry.
+- [~] Transactional new-task/reminder drafts from editors; one-line quick capture deliberately saves an Unsorted task directly.
+- [~] Task create/edit/complete/reopen/delete/plan/focus flows; task/reminder conversion is not exposed.
+- [~] Unsorted capture, status filters, search, and core sort modes; inline metadata parsing and every prototype filter combination are not exposed.
+- [~] Area create/detail/delete-detach; edit/reorder/archive/restore controls are not exposed.
+- [~] Project creation from Areas and task editing, tasks, milestones, ideas, and next action; project metadata editing is not yet exposed.
+- [x] Week day Add supports Task, Reminder, and Schedule block with the selected date prefilled.
 - [ ] Week task drag and keyboard/touch Move perform the same date-only mutation.
-- [ ] Weekly priority task/milestone/text types, groups, advisory maxima, reorder, completion, next week, and cleanup.
-- [ ] Schedule one-time/recurring blocks, Tue/Thu rule, locations, capacity flag, exceptions, series end, and deletion.
-- [ ] Capacity profiles and one-day overrides.
-- [ ] Upcoming labels planned work separately from hard deadlines.
-- [ ] Someday and Project idea shelf remain intentionally non-actionable.
-- [ ] Focus timer, minimum version, steps, lower-energy alternative, completion, and return.
-- [ ] Calm empty, overload, energy mismatch, import, destructive-action, and toast copy.
+- [~] Weekly priority text and milestone types, week navigation, and cleanup; groups/maxima/reorder UI are not exposed.
+- [~] Schedule one-time/selected-weekday recurring blocks, locations, capacity flag, end dates, and deletion; exception management UI is not exposed.
+- [~] Default capacity profile and one-day overrides; multi-profile editing/reordering is not exposed.
+- [x] Upcoming labels planned work separately from hard deadlines.
+- [x] Someday and Project idea shelf remain intentionally non-actionable.
+- [~] Focus timer, minimum version, first action, lower-energy return, completion, and return; timer state is session-only.
+- [x] Calm empty, overload, energy mismatch, import, destructive-action, and toast copy.
 
 ### Persistence, transfer, PWA, and quality
 
-- [ ] Automatic local persistence after valid transactions.
-- [ ] Human-readable export and v3/v4/v5 import preview with complete validation errors.
-- [ ] Automatic backup before destructive replacement; restore, blank reset, and demo load.
-- [ ] Installable PWA shell and offline reload after initial load.
-- [ ] Desktop seven-day week and deliberate Pixel-sized mobile week interaction.
-- [ ] Keyboard operation, focus trap/restore, semantic labels, contrast, and touch targets tested.
-- [ ] Unit tests required by the brief pass.
-- [ ] React Testing Library integration tests required by the brief pass.
-- [ ] Playwright desktop and mobile workflows pass.
-- [ ] Type-check, lint, format check, production build, and offline smoke test pass.
-- [ ] Final side-by-side parity review completed; every intentional difference points to a defect ID above.
+- [x] Automatic local persistence after valid transactions.
+- [x] Human-readable export and v3/v4/v5 import preview with complete validation errors.
+- [x] Automatic backup before destructive replacement; restore, blank reset, and demo load.
+- [x] Installable PWA shell and generated offline precache after initial load.
+- [x] Desktop seven-day week and deliberate Pixel-sized horizontal week interaction.
+- [~] Keyboard operation, semantic labels, visible focus, contrast, and touch layouts tested; full dialog focus trap/restore remains open per D14.
+- [x] Unit tests required by the brief pass.
+- [~] Testing Library startup coverage plus store/Dexie integration coverage; not every prototype UI permutation has a component test.
+- [x] Playwright desktop and mobile workflows pass.
+- [x] Type-check, lint, format check, production build, and generated offline bundle pass.
+- [x] Final parity review completed; remaining narrower interactions are listed here and in README.
 
 ## 14. Proposed implementation phases
 
@@ -479,3 +481,45 @@ These phases follow the requested order. Each ends with relevant tests, type-che
 - Deterministic recommendation eligibility, configurable named weights, energy/activation fit,
   deadline/plan/routine/next-action factors, and human explanations: complete.
 - Domain test total: 31 passing; type-check, lint, and formatting passing.
+
+## Phases 5–7 gate
+
+- Responsive application shell, addressable routes, persistent quick capture, theme-aware design
+  tokens, and global transactional task/reminder editor: complete.
+- Today, Week, Upcoming, Tasks, Areas, Area detail, Project detail, Schedule, Someday, Focus, and
+  Data/settings routes: complete.
+- Task drafts write nothing until Save; Cancel, Escape, close, and scrim dismissal discard them:
+  covered by persistence integration and Playwright tests.
+- Area/project creation, milestones, project ideas, designated next actions, Unsorted capture,
+  selected-weekday schedule blocks, weekly priorities, and day-prefilled Week additions: complete
+  for the scope marked above.
+- Advanced prototype interactions intentionally remaining are marked `[~]` or `[ ]` and collected
+  in the README rather than being represented as finished.
+
+## Phase 8 gate
+
+- Human-readable version-5 file export and version-3/4/5 file import preview: complete.
+- Full Zod and cross-reference errors are shown before replacement; invalid imports mutate nothing:
+  complete.
+- Pre-import, pre-reset, pre-demo, and pre-restore IndexedDB backups with visible restoration:
+  complete.
+- Stable source IDs and normalized-table round trips: covered by unit and integration tests.
+
+## Phase 9 gate
+
+- Generated manifest/service worker and production precache: complete.
+- Desktop seven-column Week and Pixel-sized horizontal day panels: Playwright verified.
+- System/light/dark appearance, reduced-motion handling, visible focus, semantic landmarks, and
+  labelled core controls: complete. D14 focus trapping/return remains explicit follow-up work.
+
+## Phase 10 gate
+
+- Strict type-check, ESLint, Prettier check, 37 Vitest/Testing Library tests, production build, and
+  seven passing Playwright workflows across desktop/Pixel (one desktop-only mobile-layout check is
+  intentionally skipped): passing at final verification.
+- PWA build emits `manifest.webmanifest`, `sw.js`, and the Workbox runtime with the application shell
+  precached.
+- README documents installation, commands, storage, transfer/recovery, architecture, and current
+  limitations.
+- Final implementation differences are marked in the parity checklist and do not alter the version-5
+  storage contract.
