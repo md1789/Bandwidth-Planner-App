@@ -1,7 +1,8 @@
 # Bandwidth prototype parity audit
 
-Status: implementation and final verification complete for the production foundation and primary
-workflows. Advanced interaction gaps are marked `[~]` below and documented in `README.md`.
+Status: implementation and final verification complete for the production foundation, primary
+workflows, and the advanced hardening pass. Any remaining narrower prototype differences are marked
+`[~]` below.
 
 Authoritative reference: `docs/reference/bandwidthv3.html` (schema version 5).
 
@@ -393,19 +394,19 @@ form or intentionally changed from the prototype.
 
 - [x] Shared shell, design tokens, light/dark/system themes, visible focus, and reduced motion.
 - [x] Addressable routes for Today, Week, Upcoming, Tasks, Areas, Area, Project, Schedule, Someday, Data, and Focus entry.
-- [~] Transactional new-task/reminder drafts from editors; one-line quick capture deliberately saves an Unsorted task directly.
+- [x] Transactional new-task/reminder editor drafts; typed quick capture previews parsed metadata before its explicit Add action.
 - [~] Task create/edit/complete/reopen/delete/plan/focus flows; task/reminder conversion is not exposed.
-- [~] Unsorted capture, status filters, search, and core sort modes; inline metadata parsing and every prototype filter combination are not exposed.
+- [~] Unsorted capture with metadata parsing, status filters, search, and core sort modes; every prototype filter combination is not exposed.
 - [~] Area create/detail/delete-detach; edit/reorder/archive/restore controls are not exposed.
 - [~] Project creation from Areas and task editing, tasks, milestones, ideas, and next action; project metadata editing is not yet exposed.
 - [x] Week day Add supports Task, Reminder, and Schedule block with the selected date prefilled.
-- [ ] Week task drag and keyboard/touch Move perform the same date-only mutation.
-- [~] Weekly priority text and milestone types, week navigation, and cleanup; groups/maxima/reorder UI are not exposed.
-- [~] Schedule one-time/selected-weekday recurring blocks, locations, capacity flag, end dates, and deletion; exception management UI is not exposed.
-- [~] Default capacity profile and one-day overrides; multi-profile editing/reordering is not exposed.
+- [x] Week task drag and keyboard/touch Move perform the same date-only mutation.
+- [x] Weekly priority task/milestone/text types, groups, advisory maxima, reorder, completion, next week, and cleanup.
+- [x] Schedule one-time/recurring blocks, selected weekdays, locations, capacity flag, series editing/end/deletion, and occurrence skip/override/undo.
+- [x] Capacity profile create/edit/reorder/delete and one-day overrides.
 - [x] Upcoming labels planned work separately from hard deadlines.
 - [x] Someday and Project idea shelf remain intentionally non-actionable.
-- [~] Focus timer, minimum version, first action, lower-energy return, completion, and return; timer state is session-only.
+- [x] Focus timer with reload persistence, minimum version, first action, lower-energy return, completion, reset, and return.
 - [x] Calm empty, overload, energy mismatch, import, destructive-action, and toast copy.
 
 ### Persistence, transfer, PWA, and quality
@@ -415,7 +416,7 @@ form or intentionally changed from the prototype.
 - [x] Automatic backup before destructive replacement; restore, blank reset, and demo load.
 - [x] Installable PWA shell and generated offline precache after initial load.
 - [x] Desktop seven-day week and deliberate Pixel-sized horizontal week interaction.
-- [~] Keyboard operation, semantic labels, visible focus, contrast, and touch layouts tested; full dialog focus trap/restore remains open per D14.
+- [x] Keyboard operation, dialog focus trap/restore, semantic labels, visible focus, contrast, and touch layouts tested.
 - [x] Unit tests required by the brief pass.
 - [~] Testing Library startup coverage plus store/Dexie integration coverage; not every prototype UI permutation has a component test.
 - [x] Playwright desktop and mobile workflows pass.
@@ -493,8 +494,9 @@ These phases follow the requested order. Each ends with relevant tests, type-che
 - Area/project creation, milestones, project ideas, designated next actions, Unsorted capture,
   selected-weekday schedule blocks, weekly priorities, and day-prefilled Week additions: complete
   for the scope marked above.
-- Advanced prototype interactions intentionally remaining are marked `[~]` or `[ ]` and collected
-  in the README rather than being represented as finished.
+- Week movement, complete weekly-priority controls, schedule exception/series management, capacity
+  profiles, persistent Focus timing, parsed multi-type quick capture, and dialog focus management
+  were completed in the final hardening pass.
 
 ## Phase 8 gate
 
@@ -510,16 +512,16 @@ These phases follow the requested order. Each ends with relevant tests, type-che
 - Generated manifest/service worker and production precache: complete.
 - Desktop seven-column Week and Pixel-sized horizontal day panels: Playwright verified.
 - System/light/dark appearance, reduced-motion handling, visible focus, semantic landmarks, and
-  labelled core controls: complete. D14 focus trapping/return remains explicit follow-up work.
+  labelled core controls, focus trapping, and return-to-trigger behavior: complete.
 
 ## Phase 10 gate
 
-- Strict type-check, ESLint, Prettier check, 37 Vitest/Testing Library tests, production build, and
-  seven passing Playwright workflows across desktop/Pixel (one desktop-only mobile-layout check is
+- Strict type-check, ESLint, Prettier check, 44 Vitest/Testing Library tests, production build, and
+  twelve passing Playwright workflows across desktop/Pixel (six project-inapplicable checks are
   intentionally skipped): passing at final verification.
 - PWA build emits `manifest.webmanifest`, `sw.js`, and the Workbox runtime with the application shell
   precached.
-- README documents installation, commands, storage, transfer/recovery, architecture, and current
-  limitations.
+- README documents installation, commands, storage, transfer/recovery, architecture, advanced
+  workflows, and quick-capture syntax.
 - Final implementation differences are marked in the parity checklist and do not alter the version-5
   storage contract.

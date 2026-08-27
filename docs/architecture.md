@@ -72,8 +72,8 @@ Global CSS contains only tokens, resets, and truly shared primitives. Components
 CSS Modules. The visual source is the v3 prototype: warm neutral ground, quiet surfaces, restrained
 accent, thin borders, muted metadata, and no gamification or dashboard clutter.
 
-Dialogs use labelled semantic dialog behavior and keyboard dismissal. Focus containment and
-return-to-trigger behavior are tracked as accessibility hardening work rather than being assumed.
+Dialogs use labelled semantic dialog behavior, keyboard dismissal, focus containment,
+dirty-dismiss confirmation, and return-to-trigger behavior.
 Mobile Week uses deliberate horizontal day panels rather than a seven-day vertical stack.
 
 ## Testing strategy

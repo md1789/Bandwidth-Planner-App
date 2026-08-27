@@ -61,16 +61,39 @@ IDs from supported exports are preserved. Invalid fields, duplicate IDs, and bro
 
 Recurring items remain one stored series. Occurrences are calculated directly, including selected weekdays and short months, so long-running rules do not create duplicate records or depend on a bounded scan.
 
-## Current limitations
+## Advanced workflows
 
-The production foundation and primary v3 workflows are operational, but a few advanced prototype interactions remain intentionally documented rather than hidden:
+The previously documented advanced-workflow gaps are implemented:
 
-- Week items can be planned through date controls and day-specific Add actions; drag-and-drop and a separate touch Move menu are not implemented.
-- Weekly priorities currently support text and project-milestone additions without custom groups, advisory maxima, or reordering controls.
-- Schedule series support direct selected-weekday recurrence and deletion. Per-occurrence skip/override management and editing an existing series are not yet exposed in the UI, although the schema and calculation engine support exceptions.
-- A default capacity profile and date-specific reserve/maximum overrides are usable; a full multi-profile create/reorder editor is not yet exposed.
-- Focus includes elapsed time, pause/resume, minimum-version guidance, first-action guidance, and completion. It does not persist timer state across reloads.
-- Quick capture intentionally prioritizes one-line Unsorted tasks. Rich metadata parsing and capture-time task/reminder/block switching are not implemented.
-- Dialogs are keyboard dismissible and labelled, but focus containment and return-to-trigger behavior need a dedicated accessibility hardening pass.
+- Week tasks move by desktop drag-and-drop or the keyboard/touch Move selector. Both operations change only the planned work date.
+- Weekly priorities support task, project-milestone, and text entries; custom groups; advisory maxima; completion; reordering; removal; and copying to the next week.
+- Schedule series can be edited without generating duplicate records. Individual occurrences can be skipped, overridden, or restored through date-specific exceptions.
+- Capacity profiles can be created, edited, reordered, and deleted while retaining at least one fallback. Date-specific overrides remain available.
+- Focus elapsed time, running/paused state, and away-time progression persist across reloads in local browser storage.
+- Quick capture switches among Task, Reminder, and Schedule Block. It previews parsed dates, deadlines, estimates, priorities, energy, areas, projects, and block time ranges before capture.
+- The task dialog traps keyboard focus, supports dirty-dismiss confirmation, and returns focus to its opening control.
 
-These gaps do not change the stored version 5 contract, so they can be added without migrating normal planner data.
+These additions preserve the version 5 export contract; existing planner data needs no migration.
+
+### Quick capture syntax
+
+Choose **Task**, **Reminder**, or **Block** beside the capture field. Press `n` from outside a form
+to focus capture; press Escape to clear and leave it.
+
+Task metadata is optional and is removed from the saved title:
+
+```text
+Email Alex @tomorrow ~30m ! energy:low #home-life ^move-house due:2026-09-10
+```
+
+- `@today`, `@tomorrow`, or `@YYYY-MM-DD` sets the planned/reminder date.
+- `~30m` or `~1h` sets a task estimate.
+- `!`, `!high`, `!normal`, or `!low` sets task priority.
+- `energy:low`, `energy:moderate`, or `energy:deep` sets energy.
+- `activation:easy`, `activation:normal`, or `activation:hard` sets activation difficulty.
+- `#area-name` and `^project-name` assign an existing area or project by its hyphenated name.
+- `due:YYYY-MM-DD` sets the actual task deadline.
+- Blocks use a required 24-hour range such as `Class @tomorrow 09:00-10:30`.
+
+Recognized values appear as chips before Add; unresolved area/project names and incomplete block
+times appear as gentle warnings.
