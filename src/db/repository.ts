@@ -1,4 +1,5 @@
-import type { BandwidthExportV5, PlannerData } from '../domain/entities/models';
+import type { BackupRecord, BandwidthExportV5, PlannerData } from '../domain/entities/models';
+import { createId } from '../domain/entities/ids';
 import { blankExport } from '../domain/entities/defaults';
 import { database } from './database';
 import type { BandwidthDatabase } from './database';
@@ -87,6 +88,24 @@ export async function readPlannerData(db: BandwidthDatabase = database): Promise
 
 export async function readExport(db: BandwidthDatabase = database): Promise<BandwidthExportV5> {
   return denormalizeData(await readPlannerData(db));
+}
+
+export async function createBackup(
+  reason: string,
+  db: BandwidthDatabase = database,
+): Promise<BackupRecord> {
+  const backup: BackupRecord = {
+    id: createId('backup'),
+    takenAt: new Date().toISOString(),
+    reason,
+    state: await readExport(db),
+  };
+  await db.backups.add(backup);
+  return backup;
+}
+
+export async function readBackups(db: BandwidthDatabase = database): Promise<BackupRecord[]> {
+  return db.backups.orderBy('takenAt').reverse().toArray();
 }
 
 export async function mutatePlannerData(

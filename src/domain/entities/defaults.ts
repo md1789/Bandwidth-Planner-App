@@ -4,6 +4,8 @@ import type {
   BandwidthExportV5,
   CapacityProfile,
   RecommendationWeights,
+  ExportWorkItem,
+  ItemKind,
 } from './models';
 import { SCHEMA_VERSION } from './models';
 
@@ -84,5 +86,44 @@ export function blankExport(timestamp = new Date().toISOString()): BandwidthExpo
     capacityOverrides: [],
     priorityGroups: [],
     weeklyPriorities: [],
+  };
+}
+
+export function newWorkItem(
+  kind: ItemKind,
+  patch: Partial<ExportWorkItem> = {},
+  timestamp = new Date().toISOString(),
+): ExportWorkItem {
+  return {
+    id: crypto.randomUUID(),
+    kind,
+    unsorted: false,
+    title: '',
+    notes: '',
+    areaId: null,
+    projectId: null,
+    status: 'actionable',
+    deadline: null,
+    plannedDate: null,
+    plannedStart: null,
+    estimateMin: null,
+    energy: 'moderate',
+    activation: 'normal',
+    priority: 'normal',
+    definitionOfDone: '',
+    firstAction: '',
+    minTitle: '',
+    minEstimateMin: null,
+    subtasks: [],
+    dependsOn: [],
+    waitingFor: '',
+    recurrence: null,
+    recurrenceBasis: 'scheduled',
+    lastCompletedAt: null,
+    completions: [],
+    createdAt: timestamp,
+    updatedAt: timestamp,
+    completedAt: null,
+    ...patch,
   };
 }

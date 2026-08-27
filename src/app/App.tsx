@@ -1,14 +1,64 @@
+import { useEffect } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AppShell } from '../components/layout/AppShell';
+import { AreasView, ProjectView } from '../routes/AreaProjectViews';
+import { DataView, FocusView, ScheduleView, SomedayView } from '../routes/UtilityViews';
+import { TodayView, WeekView } from '../routes/PlanningViews';
+import { TasksView, UpcomingView } from '../routes/TaskViews';
+import { usePlannerStore } from '../store/usePlannerStore';
 import styles from './App.module.css';
 
 export function App() {
+  const { data, loading, error, initialize, startBlank, loadDemo } = usePlannerStore();
+  useEffect(() => {
+    void initialize();
+  }, [initialize]);
+  if (loading) return <main className={styles.center}>Opening your local planner…</main>;
+  if (error || !data)
+    return (
+      <main className={styles.center}>
+        <div>
+          <h1>Bandwidth could not open</h1>
+          <p>{error ?? 'Local data was unavailable.'}</p>
+        </div>
+      </main>
+    );
+  if (!data.meta.initialized)
+    return (
+      <main className={styles.launch}>
+        <section className={styles.content}>
+          <img src="/bandwidth-mark.svg" width="44" height="44" alt="" />
+          <p className={styles.eyebrow}>A calm capacity planner</p>
+          <h1>Bandwidth</h1>
+          <p>Plan around the time and energy you actually have left after everything fixed.</p>
+          <div className={styles.actions}>
+            <button className={styles.primary} onClick={() => void startBlank()}>
+              Start with a blank planner
+            </button>
+            <button onClick={() => void loadDemo()}>Explore demonstration data</button>
+          </div>
+          <p className={styles.quiet}>Everything stays in this browser unless you export it.</p>
+        </section>
+      </main>
+    );
   return (
-    <main className={styles.launch}>
-      <div className={styles.content}>
-        <img src="/bandwidth-mark.svg" width="40" height="40" alt="" />
-        <h1>Bandwidth</h1>
-        <p>A planner built around the time and energy actually left after everything fixed.</p>
-        <p className={styles.quiet}>The local application foundation is ready.</p>
-      </div>
-    </main>
+    <BrowserRouter>
+      <Routes>
+        <Route element={<AppShell />}>
+          <Route index element={<Navigate to="/today" replace />} />
+          <Route path="today" element={<TodayView />} />
+          <Route path="week" element={<WeekView />} />
+          <Route path="upcoming" element={<UpcomingView />} />
+          <Route path="tasks" element={<TasksView />} />
+          <Route path="areas" element={<AreasView />} />
+          <Route path="projects/:projectId" element={<ProjectView />} />
+          <Route path="schedule" element={<ScheduleView />} />
+          <Route path="someday" element={<SomedayView />} />
+          <Route path="focus/:taskId" element={<FocusView />} />
+          <Route path="data" element={<DataView />} />
+          <Route path="*" element={<Navigate to="/today" replace />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
   );
 }
