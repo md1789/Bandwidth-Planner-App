@@ -11,8 +11,8 @@ export default defineConfig({
     trace: 'on-first-retry',
   },
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
-    { name: 'pixel', use: { ...devices['Pixel 7'] } },
+    { name: 'desktop', use: { ...devices['Desktop Chrome'], channel: 'chrome' } },
+    { name: 'pixel', use: { ...devices['Pixel 7'], channel: 'chrome' } },
   ],
   webServer: {
     command: 'npm run preview -- --host 127.0.0.1',
