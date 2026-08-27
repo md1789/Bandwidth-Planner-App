@@ -109,4 +109,111 @@ describe('planner store integration', () => {
     await usePlannerStore.getState().replaceData(exported);
     expect((await readExport()).tasks[0]?.id).toBe(id);
   });
+
+  it('edits schedule series and manages one-occurrence exceptions without duplicates', async () => {
+    await usePlannerStore.getState().createBlock({
+      title: 'Class',
+      areaId: null,
+      date: null,
+      recurrence: {
+        freq: 'weekly',
+        interval: 1,
+        weekdays: [2, 4],
+        monthMode: 'day',
+        monthDay: 1,
+        start: '2026-08-27',
+        end: null,
+      },
+      start: '10:00',
+      end: '11:00',
+      locationMode: 'campus',
+      subtractsCapacity: true,
+      notes: '',
+    });
+    const blockId = usePlannerStore.getState().data?.blocks[0]?.id;
+    expect(blockId).toBeDefined();
+    await usePlannerStore.getState().updateBlock(blockId ?? '', {
+      title: 'Advanced class',
+      recurrence: {
+        freq: 'weekly',
+        interval: 2,
+        weekdays: [2, 4],
+        monthMode: 'day',
+        monthDay: 1,
+        start: '2026-08-27',
+        end: '2027-05-01',
+      },
+    });
+    await usePlannerStore
+      .getState()
+      .setBlockException({ blockId: blockId ?? '', date: '2026-09-01', type: 'skip', patch: {} });
+    await usePlannerStore.getState().setBlockException({
+      blockId: blockId ?? '',
+      date: '2026-09-01',
+      type: 'override',
+      patch: { start: '12:00', end: '13:00' },
+    });
+    let state = await readExport();
+    expect(state.blocks[0]).toMatchObject({
+      title: 'Advanced class',
+      recurrence: { interval: 2, end: '2027-05-01' },
+    });
+    expect(state.blockExceptions).toHaveLength(1);
+    expect(state.blockExceptions[0]).toMatchObject({ type: 'override', patch: { start: '12:00' } });
+    await usePlannerStore.getState().removeBlockException(blockId ?? '', '2026-09-01');
+    state = await readExport();
+    expect(state.blockExceptions).toHaveLength(0);
+  });
+
+  it('creates, edits, orders, and deletes capacity profiles', async () => {
+    await usePlannerStore.getState().createCapacityProfile({
+      name: 'Weekday evenings',
+      days: [1, 2, 3, 4, 5],
+      windowStart: '18:00',
+      windowEnd: '22:00',
+      reserveMin: 30,
+      maxPlannedMin: 180,
+      note: '',
+    });
+    const profile = usePlannerStore
+      .getState()
+      .data?.capacityProfiles.find((candidate) => candidate.name === 'Weekday evenings');
+    expect(profile).toBeDefined();
+    await usePlannerStore.getState().moveCapacityProfile(profile?.id ?? '', -1);
+    await usePlannerStore.getState().updateCapacityProfile(profile?.id ?? '', { reserveMin: 60 });
+    let state = await readExport();
+    expect(state.capacityProfiles[0]).toMatchObject({
+      id: profile?.id,
+      reserveMin: 60,
+      position: 0,
+    });
+    await usePlannerStore.getState().deleteCapacityProfile(profile?.id ?? '');
+    state = await readExport();
+    expect(state.capacityProfiles).toHaveLength(1);
+  });
+
+  it('manages grouped weekly priorities and copies them to the next week', async () => {
+    await usePlannerStore.getState().createPriorityGroup('Must do', 2);
+    const group = usePlannerStore.getState().data?.priorityGroups[0];
+    await usePlannerStore.getState().addPriority({
+      week: '2026-W35',
+      type: 'text',
+      taskId: null,
+      projectId: null,
+      milestoneId: null,
+      text: 'Book appointment',
+      groupId: group?.id ?? null,
+      done: false,
+    });
+    const priority = usePlannerStore.getState().data?.weeklyPriorities[0];
+    await usePlannerStore.getState().updatePriority(priority?.id ?? '', { done: true });
+    await usePlannerStore.getState().copyPriorityToNextWeek(priority?.id ?? '');
+    let state = await readExport();
+    expect(state.weeklyPriorities.map((item) => item.week)).toEqual(['2026-W35', '2026-W36']);
+    expect(state.weeklyPriorities[0]?.done).toBe(true);
+    await usePlannerStore.getState().deletePriorityGroup(group?.id ?? '');
+    state = await readExport();
+    expect(state.priorityGroups).toHaveLength(0);
+    expect(state.weeklyPriorities.every((item) => item.groupId === null)).toBe(true);
+  });
 });
