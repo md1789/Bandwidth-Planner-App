@@ -1,0 +1,99 @@
+:root {
+  color-scheme: light dark;
+  --ground: #edefeb;
+  --surface: #fafbf8;
+  --surface-2: #f2f5f0;
+  --sunken: #e3e7df;
+  --ink: #1b2120;
+  --ink-2: #3e4744;
+  --muted: #6c7570;
+  --faint: #949d97;
+  --line: #dbe0d7;
+  --line-2: #c4cbbe;
+  --accent: #2d635b;
+  --accent-2: #23514a;
+  --accent-soft: #dbe7e3;
+  --on-accent: #fafbf8;
+  --warn: #7b6128;
+  --warn-soft: #efe6d2;
+  --danger: #8a3b34;
+  --danger-soft: #f2dedb;
+  --radius: 6px;
+  --shadow: 0 1px 2px rgb(20 26 24 / 5%), 0 10px 28px -18px rgb(20 26 24 / 35%);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-sans);
+  color: var(--ink);
+  background: var(--ground);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #111514;
+    --surface: #171c1a;
+    --surface-2: #1d2321;
+    --sunken: #0d100f;
+    --ink: #e5e9e3;
+    --ink-2: #bec6bf;
+    --muted: #8b958f;
+    --faint: #69736e;
+    --line: #272e2b;
+    --line-2: #39413c;
+    --accent: #7eb4ab;
+    --accent-2: #99c6be;
+    --accent-soft: #1d2b29;
+    --on-accent: #0e1b19;
+    --warn: #c09e66;
+    --warn-soft: #2a2620;
+    --danger: #d08579;
+    --danger-soft: #2e1f1d;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--ground);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
