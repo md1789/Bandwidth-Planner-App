@@ -109,6 +109,13 @@ export function deleteMilestone(
   return next;
 }
 
+export function deleteScheduleBlock(state: BandwidthExportV5, blockId: string): BandwidthExportV5 {
+  const next = structuredClone(state);
+  next.blocks = next.blocks.filter((block) => block.id !== blockId);
+  next.blockExceptions = next.blockExceptions.filter((exception) => exception.blockId !== blockId);
+  return next;
+}
+
 export function pruneWeeklyPriorities(state: BandwidthExportV5): BandwidthExportV5 {
   const next = structuredClone(state);
   const tasks = new Set(next.tasks.map((task) => task.id));

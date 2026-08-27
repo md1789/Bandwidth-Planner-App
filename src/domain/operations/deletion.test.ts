@@ -5,6 +5,7 @@ import {
   deleteArea,
   deleteMilestone,
   deleteProject,
+  deleteScheduleBlock,
   deleteTask,
   pruneWeeklyPriorities,
 } from './deletion';
@@ -82,6 +83,23 @@ describe('entity deletion policies', () => {
 
     expect(next.projects[0]?.milestones).toHaveLength(0);
     expect(next.weeklyPriorities).toHaveLength(0);
+  });
+
+  it('removes schedule exceptions with their block', () => {
+    const state = demoState();
+    state.blockExceptions.push({
+      id: 'exception',
+      blockId: 'block_demo_class',
+      date: '2026-02-03',
+      type: 'skip',
+      patch: {},
+      createdAt: '2026-01-01T12:00:00.000Z',
+    });
+
+    const next = deleteScheduleBlock(state, 'block_demo_class');
+
+    expect(next.blocks).toHaveLength(0);
+    expect(next.blockExceptions).toHaveLength(0);
   });
 
   it('prunes invalid weekly priorities and detaches missing groups', () => {

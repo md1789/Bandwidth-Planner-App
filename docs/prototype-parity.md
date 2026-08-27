@@ -1,6 +1,6 @@
 # Bandwidth prototype parity audit
 
-Status: phases 1–3 complete; recurrence, capacity, and recommendation engines are next.
+Status: phases 1–4 complete; shared application shell and vertical workflows are next.
 
 Authoritative reference: `docs/reference/bandwidthv3.html` (schema version 5).
 
@@ -379,13 +379,13 @@ Status legend: `[x]` audited/decided, `[ ]` not implemented, and `[~]` intention
 
 ### Recurrence, capacity, and recommendations
 
-- [ ] Direct daily/weekly/monthly next-occurrence calculations without the 1,500-day limit.
-- [ ] Selected weekday, N-week, short-month, last-day, start/end, scheduled-basis, and completion-basis tests.
-- [ ] Schedule-block exception expansion and cleanup.
-- [ ] Capacity window, interval union, reserve, non-subtracting block, override, maximum, and planned-load tests.
-- [ ] Named scoring factors/default weights, eligibility, deterministic ties, max-three results, and explanations.
-- [ ] Recommendations never mutate planned dates.
-- [ ] Reminders never consume capacity or enter recommendations.
+- [x] Direct daily/weekly/monthly next-occurrence calculations without the 1,500-day limit.
+- [x] Selected weekday, N-week, short-month, last-day, start/end, scheduled-basis, and completion-basis tests.
+- [x] Schedule-block exception expansion and cleanup.
+- [x] Capacity window, interval union, reserve, non-subtracting block, override, maximum, and planned-load tests.
+- [x] Named scoring factors/default weights, eligibility, deterministic ties, max-three results, and explanations.
+- [x] Recommendations never mutate planned dates.
+- [x] Reminders never consume capacity or enter recommendations.
 
 ### UI workflows
 
@@ -466,3 +466,16 @@ These phases follow the requested order. Each ends with relevant tests, type-che
 - Required blank/demo/v3/v4/invalid/broken-reference fixtures: complete.
 - Architecture and data-model documentation: complete.
 - Unit/persistence tests: 14 passing; type-check, lint, formatting, and production build passing.
+
+## Phase 4 gate
+
+- Direct recurrence arithmetic for daily, selected-weekday weekly/N-week, numbered monthly, and
+  last-day monthly rules: complete.
+- Inclusive start/end boundaries, completion-based advancement, short-month clamping, and dates
+  decades beyond the prototype scan limit: tested.
+- Exception-aware schedule expansion and merged fixed-commitment interval capacity: complete.
+- Profile/override/reserve/maximum/planned-load calculations with one consistent 15-minute unknown
+  estimate fallback: complete.
+- Deterministic recommendation eligibility, configurable named weights, energy/activation fit,
+  deadline/plan/routine/next-action factors, and human explanations: complete.
+- Domain test total: 31 passing; type-check, lint, and formatting passing.
