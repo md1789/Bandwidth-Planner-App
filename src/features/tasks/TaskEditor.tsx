@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RecurrenceRule } from '../../domain/entities/models';
 import { usePlannerStore } from '../../store/usePlannerStore';
 import styles from '../../components/planner.module.css';
+import { SegmentedToggle } from '../../components/forms/SegmentedToggle';
 
 const weekdayLabels = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const defaultRule = (): RecurrenceRule => ({
@@ -645,38 +646,4 @@ function toDateTimeInput(value: string | null): string {
   if (Number.isNaN(date.getTime())) return '';
   const pad = (part: number) => String(part).padStart(2, '0');
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
-
-function SegmentedToggle({
-  ariaLabel,
-  checked,
-  label,
-  description,
-  onChange,
-}: {
-  ariaLabel: string;
-  checked: boolean;
-  label: string;
-  description: string;
-  onChange: (checked: boolean) => void;
-}) {
-  return (
-    <label className={styles.notificationToggle}>
-      <span className={styles.notificationToggleCopy}>
-        <strong>{label}</strong>
-        <small>{description}</small>
-      </span>
-      <input
-        className={styles.switchInput}
-        type="checkbox"
-        aria-label={ariaLabel}
-        checked={checked}
-        onChange={(event) => onChange(event.target.checked)}
-      />
-      <span className={styles.notificationSwitch} aria-hidden="true">
-        <span className={checked ? styles.notificationSwitchActive : ''}>On</span>
-        <span className={!checked ? styles.notificationSwitchActive : ''}>Off</span>
-      </span>
-    </label>
-  );
 }

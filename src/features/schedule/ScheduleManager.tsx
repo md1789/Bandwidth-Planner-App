@@ -7,6 +7,7 @@ import type {
   ScheduleBlock,
 } from '../../domain/entities/models';
 import { recurrenceText } from '../../domain/recurrence/recurrence';
+import { SegmentedToggle } from '../../components/forms/SegmentedToggle';
 import { usePlannerStore } from '../../store/usePlannerStore';
 import { toIsoDate } from '../../utils/dates';
 import { PageTitle } from '../../routes/TaskViews';
@@ -216,14 +217,13 @@ export function ScheduleManager() {
           </div>
           <fieldset className={styles.recurrence}>
             <legend>Repeat</legend>
-            <label>
-              <input
-                type="checkbox"
-                checked={repeat}
-                onChange={(event) => setRepeat(event.target.checked)}
-              />{' '}
-              Make this a recurring series
-            </label>
+            <SegmentedToggle
+              ariaLabel="Make this a recurring series"
+              checked={repeat}
+              label="Make this a recurring series"
+              description="Keep this as one recurring commitment"
+              onChange={setRepeat}
+            />
             {repeat && (
               <div className={styles.recurrenceOptions}>
                 <div className={styles.formGrid}>

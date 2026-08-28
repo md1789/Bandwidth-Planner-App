@@ -737,7 +737,7 @@
   color: var(--muted);
   font-size: 11px;
 }
-.notificationToggle {
+.segmentedToggle {
   position: relative;
   display: flex;
   align-items: center;
@@ -745,21 +745,21 @@
   gap: 18px;
   cursor: pointer;
 }
-.notificationToggleCopy {
+.segmentedToggleCopy {
   display: grid;
   gap: 3px;
   color: var(--ink-2);
 }
-.notificationToggleCopy strong {
+.segmentedToggleCopy strong {
   color: var(--ink);
   font-size: 13px;
   font-weight: 650;
 }
-.notificationToggleCopy small {
+.segmentedToggleCopy small {
   color: var(--faint);
   font-size: 11px;
 }
-.notificationToggle .switchInput {
+.segmentedToggle .switchInput {
   position: absolute;
   z-index: 1;
   top: 50%;
@@ -773,7 +773,7 @@
   cursor: pointer;
   transform: translateY(-50%);
 }
-.notificationSwitch {
+.segmentedSwitch {
   flex: 0 0 auto;
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -789,7 +789,7 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
-.notificationSwitch span {
+.segmentedSwitch span {
   display: grid;
   place-items: center;
   min-height: 32px;
@@ -799,16 +799,16 @@
     color 140ms ease,
     box-shadow 140ms ease;
 }
-.notificationSwitch .notificationSwitchActive {
+.segmentedSwitch .segmentedSwitchActive {
   background: color-mix(in srgb, var(--accent) 88%, transparent);
   box-shadow: 0 1px 4px color-mix(in srgb, var(--ink) 16%, transparent);
   color: var(--on-accent);
 }
-.switchInput:focus-visible + .notificationSwitch {
+.switchInput:focus-visible + .segmentedSwitch {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
-.notificationToggle:hover .notificationSwitch {
+.segmentedToggle:hover .segmentedSwitch {
   border-color: color-mix(in srgb, var(--accent) 55%, var(--line-2));
 }
 .recurrenceOptions {
