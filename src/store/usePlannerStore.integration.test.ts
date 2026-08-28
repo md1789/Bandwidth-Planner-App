@@ -19,6 +19,10 @@ describe('planner store integration', () => {
     await database.delete();
   });
 
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it('keeps a new task as a draft until Save and Cancel creates nothing', async () => {
     usePlannerStore.getState().openNewItem('task');
     usePlannerStore.getState().updateDraft({ title: 'Draft only' });
@@ -30,6 +34,44 @@ describe('planner store integration', () => {
     usePlannerStore.getState().updateDraft({ title: 'Saved task', estimateMin: 30 });
     expect(await usePlannerStore.getState().saveEditor()).toBe(true);
     expect((await readExport()).tasks[0]?.title).toBe('Saved task');
+  });
+
+  it('keeps WhatsApp notifications opt-in and schedules an enabled item after local save', async () => {
+    const fetcher = vi.fn<typeof fetch>(() =>
+      Promise.resolve(
+        new Response(JSON.stringify({ status: 'scheduled' }), {
+          status: 201,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      ),
+    );
+    vi.stubGlobal('fetch', fetcher);
+    usePlannerStore.getState().openNewItem('reminder');
+    usePlannerStore.getState().updateDraft({
+      title: 'Take medication',
+      whatsappNotification: {
+        enabled: true,
+        scheduledFor: '2026-08-28T13:00:00.000Z',
+      },
+    });
+
+    expect(await usePlannerStore.getState().saveEditor()).toBe(true);
+    expect((await readExport()).tasks[0]?.whatsappNotification).toEqual({
+      enabled: true,
+      scheduledFor: '2026-08-28T13:00:00.000Z',
+    });
+    expect(fetcher).toHaveBeenCalledWith(
+      '/api/notifications/schedule',
+      expect.objectContaining({ method: 'POST' }),
+    );
+    const body = fetcher.mock.calls[0]?.[1]?.body;
+    if (typeof body !== 'string') throw new Error('Expected a JSON request body.');
+    const requestBody: unknown = JSON.parse(body);
+    expect(requestBody).toMatchObject({
+      title: 'Take medication',
+      kind: 'reminder',
+      scheduledFor: '2026-08-28T13:00:00.000Z',
+    });
   });
 
   it('creates projects and milestones, assigns tasks, and adds a valid weekly priority', async () => {

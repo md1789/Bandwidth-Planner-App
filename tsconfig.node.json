@@ -13,13 +13,14 @@
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "types": ["node"]
+    "types": ["node", "vitest/globals"]
   },
   "include": [
     "vite.config.ts",
     "vitest.config.ts",
     "playwright.config.ts",
     "eslint.config.js",
+    "server/**/*.ts",
     "tests/e2e/**/*.ts"
   ]
 }

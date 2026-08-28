@@ -6,8 +6,10 @@ Bandwidth is a local-first personal capacity planner. The architecture keeps dur
 business rules, and presentation separate so changing a screen does not change recurrence,
 capacity, recommendation, or deletion behavior.
 
-The browser is the complete runtime. There is no backend, account, network API, analytics, or
-cloud synchronization.
+The browser is the complete planner runtime. There is no hosted application backend, account,
+analytics, or cloud synchronization. The optional `server` companion binds only to `127.0.0.1` and
+uses Twilio's API solely for explicitly enabled WhatsApp notifications. Planner behavior and
+persistence never depend on that service being available.
 
 ## Layers
 
@@ -25,12 +27,20 @@ cloud synchronization.
    components.
 5. **Application shell (`src/app`)** — router, startup, persistent navigation/quick capture,
    top-level error/loading states, PWA registration, and theme.
+6. **Optional notification companion (`server`)** — localhost HTTP boundary, persistent delivery
+   queue, retry scheduler, and Twilio adapter. It cannot read IndexedDB and never receives notes,
+   project data, estimates, or other planner records.
 
 ## Data flow
 
 User intent flows in one direction:
 
 `React event → Zustand action → domain validation/operation → Dexie transaction → store refresh`
+
+For an opted-in notification, the completed local transaction is followed by a best-effort request
+to the localhost companion. A notification failure cannot roll back or block the planner save:
+
+`successful local save → localhost queue upsert → due-time scheduler → Twilio WhatsApp API`
 
 Derived recurrence, capacity, and recommendation results are calculated from loaded records and a
 date/energy input. They are not persisted as generated occurrence rows. This avoids stale derived
@@ -43,6 +53,8 @@ data and duplicate recurring records.
 - Multi-record mutations such as deleting an area/project, replacing an import, restoring a backup,
   and completing recurrence use one transaction.
 - A failed validation or transaction leaves both durable state and visible saved state unchanged.
+- A failed notification request leaves the successful local mutation intact and shows a gentle
+  warning. Notifications are never enabled implicitly.
 - Import replacement creates a durable backup in the same higher-level workflow before replacement.
 
 ## Persistence and compatibility
@@ -59,6 +71,20 @@ Import handling has three explicit stages:
 
 Unknown schema versions are rejected. Existing IDs are retained whenever supplied. Export remains
 indented JSON so it is inspectable without Bandwidth.
+
+## Notification security and reliability
+
+- Twilio credentials are read only by the Node process from ignored environment files. They are
+  never bundled by Vite, exposed through a status endpoint, logged, or stored in IndexedDB.
+- The service binds to loopback and its API requires a non-simple local-client header, preventing a
+  normal cross-origin browser form from scheduling messages.
+- The ignored queue stores only item ID, title, kind, scheduled time, delivery state, and bounded
+  error text. Atomic file replacement keeps it recoverable across restarts.
+- The planner reconciles all enabled notifications at startup and after data replacement. The
+  scheduler has a startup grace period so normal launches can remove stale jobs before delivery.
+- Delivery retries use bounded backoff. Completing or deleting an item removes its pending job.
+- WhatsApp template mode is recommended because business-initiated messages outside the 24-hour
+  conversation window require an approved template.
 
 ## Routing
 

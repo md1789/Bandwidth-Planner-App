@@ -120,6 +120,13 @@ export const subtaskSchema = z.object({
   done: z.boolean(),
 });
 
+export const whatsappNotificationSchema = z
+  .object({
+    enabled: z.boolean(),
+    scheduledFor: nullableDateTimeSchema,
+  })
+  .default({ enabled: false, scheduledFor: null });
+
 export const workItemSchema = z.object({
   id: idSchema,
   kind: z.enum(['task', 'reminder']),
@@ -150,6 +157,7 @@ export const workItemSchema = z.object({
   createdAt: isoDateTimeSchema,
   updatedAt: isoDateTimeSchema,
   completedAt: nullableDateTimeSchema,
+  whatsappNotification: whatsappNotificationSchema,
 });
 
 export const scheduleBlockSchema = z

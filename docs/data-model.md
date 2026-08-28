@@ -3,7 +3,8 @@
 ## Versioning
 
 - Human-readable export schema: version 5.
-- IndexedDB schema: Dexie version 1 for the first normalized React release.
+- IndexedDB schema: Dexie version 2. Version 2 adds disabled-by-default notification metadata to
+  existing task/reminder rows without changing indexes.
 - Export migrations and IndexedDB upgrades are separate mechanisms and must never share an implicit
   version number.
 
@@ -28,6 +29,11 @@
 | `priorityGroups`    | `id`; position                                       | Advisory weekly balance group.                                                                    |
 | `weeklyPriorities`  | `id`; week+position and target indexes               | References one task, one milestone/project pair, or text.                                         |
 | `backups`           | `id`; taken time                                     | Recoverable export snapshots before destructive replacement.                                      |
+
+Each task/reminder also carries `whatsappNotification: { enabled, scheduledFor }`. The default is
+disabled with no date. The field is retained in v5 JSON exports and defaults safely when older v5,
+v4, or v3 data does not contain it. Delivery attempts are operational state in the ignored
+localhost queue, not planner entities or IndexedDB rows.
 
 ## Relationship invariants
 
@@ -63,6 +69,8 @@ the discriminator:
 
 - Tasks may use estimates, projects, effort, dependencies, help-to-start fields, and capacity.
 - Reminders use title/date/time/recurrence/area/notes/status and consume no capacity.
+- Tasks and reminders may independently opt into one dated WhatsApp notification. Enabling one
+  never changes the planned work date, actual deadline, reminder date, or recurrence rule.
 - Converting to a reminder explicitly clears task-only relationships and effort fields.
 
 ## Recurrence representation

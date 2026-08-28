@@ -320,6 +320,7 @@ function taskDefaults(timestamp = new Date().toISOString()): ExportWorkItem {
     createdAt: timestamp,
     updatedAt: timestamp,
     completedAt: null,
+    whatsappNotification: { enabled: false, scheduledFor: null },
   };
 }
 

@@ -22,6 +22,11 @@ The rewrite should preserve these characteristics across every route and workflo
 - Calm, warm, low-noise visual presentation with thin borders, muted metadata, restrained accent color, compact controls, and plain-language feedback.
 - Local-first behavior with no account, backend, analytics, or network dependency.
 - Tasks, reminders, and schedule blocks remain distinct concepts.
+
+The React application adds an optional, user-requested WhatsApp notification extension. It does not
+change prototype parity: notifications are off by default, planner saves remain local-first, and
+Twilio/network availability cannot block any core workflow.
+
 - Planned work dates remain separate from actual deadlines. Planning or moving work never changes a deadline.
 - Fixed commitments reduce discretionary capacity only when their `subtractsCapacity` setting says they do.
 - Recommendations are requested by the user, deterministic, explained, and never applied automatically.

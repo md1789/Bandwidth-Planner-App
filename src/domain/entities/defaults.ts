@@ -124,6 +124,7 @@ export function newWorkItem(
     createdAt: timestamp,
     updatedAt: timestamp,
     completedAt: null,
+    whatsappNotification: { enabled: false, scheduledFor: null },
     ...patch,
   };
 }

@@ -1,6 +1,8 @@
 import 'fake-indexeddb/auto';
+import Dexie from 'dexie';
 
 import demo from './fixtures/demo-v5.json';
+import { newWorkItem } from '../domain/entities/defaults';
 import { parseAndMigrateImport } from '../domain/migrations/import';
 import { BandwidthDatabase } from './database';
 import { readExport, readPlannerData, replacePlannerData } from './repository';
@@ -38,5 +40,31 @@ describe('Dexie repository', () => {
     expect(await db.milestones.count()).toBe(1);
     expect(await db.tasks.count()).toBe(2);
     expect(await db.subtasks.count()).toBe(1);
+  });
+
+  it('upgrades existing task rows with notifications safely off', async () => {
+    const name = db.name;
+    db.close();
+    const legacy = new Dexie(name);
+    legacy.version(1).stores({
+      tasks:
+        'id, sortOrder, kind, areaId, projectId, status, unsorted, plannedDate, deadline, createdAt',
+    });
+    const item = newWorkItem('task', { title: 'Existing task' });
+    const legacyTask: Record<string, unknown> = {
+      ...item,
+      sortOrder: 0,
+    };
+    delete legacyTask.whatsappNotification;
+    await legacy.table('tasks').add(legacyTask);
+    legacy.close();
+
+    db = new BandwidthDatabase(name);
+    await db.open();
+
+    expect((await db.tasks.get(item.id))?.whatsappNotification).toEqual({
+      enabled: false,
+      scheduledFor: null,
+    });
   });
 });

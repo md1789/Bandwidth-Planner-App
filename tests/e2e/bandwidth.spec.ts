@@ -37,6 +37,33 @@ test('adds dated items from the week and keeps reminders lightweight', async ({ 
   await expect(page.getByText('Put bins out')).toBeVisible();
 });
 
+test('opts a task into a dated WhatsApp notification', async ({ page }) => {
+  let scheduled: Record<string, unknown> | null = null;
+  await page.route('**/api/notifications/schedule', async (route) => {
+    scheduled = route.request().postDataJSON() as Record<string, unknown>;
+    await route.fulfill({ status: 201, contentType: 'application/json', body: '{}' });
+  });
+  await launchBlank(page);
+  await page.getByRole('banner').getByRole('button', { name: '+ New task' }).click();
+  await expect(page.getByLabel('Send a WhatsApp notification')).not.toBeChecked();
+  await page.getByLabel('Title').fill('Bring the documents');
+  await page.getByLabel('Send a WhatsApp notification').check();
+  await page.getByLabel('Notification date and time').fill('2026-08-29T08:30');
+  await expect(page.getByLabel('Make this recurring')).not.toBeChecked();
+  await page.getByLabel('Make this recurring').check();
+  await expect(page.getByLabel('Recurrence frequency')).toBeVisible();
+  await page.getByRole('button', { name: 'Save' }).click();
+
+  await expect
+    .poll(() => scheduled)
+    .toMatchObject({
+      title: 'Bring the documents',
+      kind: 'task',
+    });
+  await page.getByRole('link', { name: 'Tasks', exact: true }).click();
+  await expect(page.getByText('Bring the documents')).toBeVisible();
+});
+
 test('stores Tuesday and Thursday as one recurring schedule block', async ({ page }) => {
   await launchBlank(page);
   if (test.info().project.name === 'pixel') {
@@ -137,6 +164,8 @@ test('task dialog traps focus and returns it to its trigger', async ({ page }, t
   const trigger = page.getByRole('banner').getByRole('button', { name: '+ New task' });
   await trigger.click();
   await expect(page.getByLabel('Title')).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.getByLabel('Send a WhatsApp notification')).toBeFocused();
   await page.keyboard.press('Shift+Tab');
   await expect(page.getByRole('button', { name: 'Close without saving' })).toBeFocused();
   await page.keyboard.press('Shift+Tab');

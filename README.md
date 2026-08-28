@@ -2,13 +2,14 @@
 
 Bandwidth is a calm, local-first capacity planner for deciding what is realistic after fixed commitments, available time, current energy, task difficulty, deadlines, and recurring responsibilities are considered.
 
-It is a personal application: there is no account, backend, analytics, payment system, or cloud synchronization. Planner data stays in IndexedDB in the browser profile where the app is opened.
+It is a personal application: there is no account, hosted application backend, analytics, payment system, or cloud synchronization. Planner data stays in IndexedDB in the browser profile where the app is opened. An optional localhost companion sends explicitly enabled WhatsApp notifications through Twilio.
 
 ## Prerequisites
 
 - Node.js 22 or newer
 - npm 10 or newer
 - A current Chromium, Chrome, Firefox, or Safari browser with IndexedDB support
+- Optional: a Twilio account and WhatsApp Sandbox or approved WhatsApp sender for notifications
 
 ## Install and run
 
@@ -17,12 +18,14 @@ npm install
 npm run dev
 ```
 
-Vite prints the local URL, normally `http://localhost:5173`. On first launch, choose a blank planner or demonstration data.
+This starts Vite and the localhost notification companion together. Vite prints the browser URL, normally `http://localhost:5173`. On first launch, choose a blank planner or demonstration data.
 
 ## Commands
 
 ```sh
-npm run dev          # development server
+npm run dev          # web app + localhost notification service
+npm run dev:web      # web app only (notifications unavailable)
+npm run notifications # notification service only
 npm run typecheck    # strict TypeScript
 npm run lint         # ESLint
 npm run format:check # verify formatting
@@ -30,9 +33,42 @@ npm test             # Vitest and Testing Library
 npm run test:e2e     # production build + Playwright desktop/Pixel suite
 npm run build        # production bundle and offline service worker
 npm run preview      # serve the existing production bundle
+npm start            # built app + notifications on localhost:8787
 ```
 
 Playwright uses the locally installed Chrome channel. The E2E command builds first so it never tests a stale bundle.
+
+For a production-style local launch, run `npm run build`, then `npm start`, and open
+`http://127.0.0.1:8787`.
+
+## Optional Twilio WhatsApp notifications
+
+Notifications are off by default for every task and reminder. Enable **WhatsApp notification** in
+the item editor and choose a date and time. Schedule blocks do not send task notifications.
+
+1. If a credential has ever been pasted into chat, source, or terminal history, rotate it in the
+   Twilio Console before continuing.
+2. For Sandbox testing, connect your WhatsApp account by sending the displayed `join …` phrase to
+   the Twilio Sandbox number.
+3. Copy `.env.example` to `.env` and fill in the values locally. `.env` is ignored by Git. Never use
+   a `VITE_` prefix for secrets, because Vite exposes those values to browser code.
+4. Set `WHATSAPP_TO` to your WhatsApp number and `WHATSAPP_FROM` to the Sandbox or approved sender.
+   Both use E.164 format and may include the `whatsapp:` prefix.
+5. Run `npm run dev`, open **Data & settings → WhatsApp notifications**, and send a test message.
+
+Use `TWILIO_ACCOUNT_SID` and `TWILIO_AUTH_TOKEN` for new setup. The companion also recognizes the
+existing local aliases `SID` and `CLIENT_SECRET`. No credential is returned to the browser or
+written to the notification queue.
+
+Free-form WhatsApp messages generally work only during the 24-hour customer-service window after
+you message the sender. For dependable scheduled notifications outside that window, create an
+approved Twilio Content Template with variable `1` for the item title and variable `2` for its date
+and time, then set `TWILIO_CONTENT_SID`.
+
+The companion must be running and the computer must be awake with network access when delivery is
+due. Its ignored `.bandwidth-notifications.json` queue survives restarts, retries temporary failures,
+and is reconciled from IndexedDB when the app opens. The PWA and all planner data remain usable
+offline; Twilio delivery itself necessarily requires a network connection.
 
 ## Local data, export, and recovery
 
@@ -55,6 +91,8 @@ IDs from supported exports are preserved. Invalid fields, duplicate IDs, and bro
 - `src/db` owns Dexie tables and the normalized-table ↔ human-readable-export mapping.
 - `src/store` owns Zustand application actions and transactional UI drafts.
 - `src/features` and `src/routes` contain focused React workflows.
+- `server` contains the localhost-only scheduler and Twilio adapter. It stores no planner database
+  and receives only opted-in item IDs, titles, kinds, and notification times.
 - `src/components` and `src/styles` contain the shell, CSS Modules, and global design tokens.
 - `tests/e2e` contains the desktop and Pixel-sized browser suite.
 - `docs/prototype-parity.md` is the behavioral audit and implementation checklist; `docs/data-model.md` and `docs/architecture.md` explain the durable model and boundaries.

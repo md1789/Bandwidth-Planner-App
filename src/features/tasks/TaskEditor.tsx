@@ -113,6 +113,50 @@ export function TaskEditor({ onClose }: { onClose: () => void }) {
         </header>
         <form onSubmit={(event) => void submit(event)}>
           <div className={styles.formBody}>
+            <fieldset className={styles.notificationPanel}>
+              <legend>Notification</legend>
+              <SegmentedToggle
+                ariaLabel="Send a WhatsApp notification"
+                checked={item.whatsappNotification.enabled}
+                label="WhatsApp notification"
+                description="Off unless you choose to send one"
+                onChange={(checked) =>
+                  updateDraft({
+                    whatsappNotification: checked
+                      ? {
+                          enabled: true,
+                          scheduledFor:
+                            item.whatsappNotification.scheduledFor ??
+                            defaultNotificationTime(item.plannedDate, item.plannedStart),
+                        }
+                      : { enabled: false, scheduledFor: null },
+                  })
+                }
+              />
+              {item.whatsappNotification.enabled && (
+                <label className={styles.field}>
+                  <span>Notification date and time</span>
+                  <input
+                    type="datetime-local"
+                    required
+                    value={toDateTimeInput(item.whatsappNotification.scheduledFor)}
+                    onChange={(event) =>
+                      updateDraft({
+                        whatsappNotification: {
+                          enabled: true,
+                          scheduledFor: event.target.value
+                            ? new Date(event.target.value).toISOString()
+                            : null,
+                        },
+                      })
+                    }
+                  />
+                  <small className={styles.quiet}>
+                    The local notification service must be running at this time.
+                  </small>
+                </label>
+              )}
+            </fieldset>
             <label className={styles.field}>
               <span>Title</span>
               <input
@@ -239,16 +283,13 @@ export function TaskEditor({ onClose }: { onClose: () => void }) {
             )}
             <fieldset className={styles.recurrence}>
               <legend>Repeat</legend>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={recurrence !== null}
-                  onChange={(e) =>
-                    updateDraft({ recurrence: e.target.checked ? defaultRule() : null })
-                  }
-                />{' '}
-                Make this recurring
-              </label>
+              <SegmentedToggle
+                ariaLabel="Make this recurring"
+                checked={recurrence !== null}
+                label="Make this recurring"
+                description="Keep this as one repeating item"
+                onChange={(checked) => updateDraft({ recurrence: checked ? defaultRule() : null })}
+              />
               {recurrence && (
                 <div className={styles.recurrenceOptions}>
                   <div className={styles.inlineCreate}>
@@ -585,5 +626,57 @@ export function TaskEditor({ onClose }: { onClose: () => void }) {
         </form>
       </section>
     </div>
+  );
+}
+
+function defaultNotificationTime(plannedDate: string | null, plannedStart: string | null): string {
+  if (plannedDate) {
+    const value = new Date(`${plannedDate}T${plannedStart ?? '09:00'}`);
+    if (!Number.isNaN(value.getTime())) return value.toISOString();
+  }
+  const value = new Date(Date.now() + 60 * 60 * 1000);
+  value.setMinutes(0, 0, 0);
+  return value.toISOString();
+}
+
+function toDateTimeInput(value: string | null): string {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  const pad = (part: number) => String(part).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+function SegmentedToggle({
+  ariaLabel,
+  checked,
+  label,
+  description,
+  onChange,
+}: {
+  ariaLabel: string;
+  checked: boolean;
+  label: string;
+  description: string;
+  onChange: (checked: boolean) => void;
+}) {
+  return (
+    <label className={styles.notificationToggle}>
+      <span className={styles.notificationToggleCopy}>
+        <strong>{label}</strong>
+        <small>{description}</small>
+      </span>
+      <input
+        className={styles.switchInput}
+        type="checkbox"
+        aria-label={ariaLabel}
+        checked={checked}
+        onChange={(event) => onChange(event.target.checked)}
+      />
+      <span className={styles.notificationSwitch} aria-hidden="true">
+        <span className={checked ? styles.notificationSwitchActive : ''}>On</span>
+        <span className={!checked ? styles.notificationSwitchActive : ''}>Off</span>
+      </span>
+    </label>
   );
 }

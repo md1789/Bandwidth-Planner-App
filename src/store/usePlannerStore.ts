@@ -21,6 +21,11 @@ import type {
 import { createId } from '../domain/entities/ids';
 import { parseAndMigrateImport } from '../domain/migrations/import';
 import {
+  cancelNotification,
+  scheduleNotification,
+  syncNotifications,
+} from '../features/notifications/api';
+import {
   deleteArea as deleteAreaFromState,
   deleteProject as deleteProjectFromState,
   deleteScheduleBlock,
@@ -123,7 +128,10 @@ export const usePlannerStore = create<PlannerStore>((set, get) => {
     initialize: async () => {
       if (get().data) return;
       initializePromise ??= readExport()
-        .then((data) => set({ data, loading: false }))
+        .then((data) => {
+          set({ data, loading: false });
+          void syncNotifications(data.tasks).catch(() => undefined);
+        })
         .catch((error: unknown) =>
           set({
             loading: false,
@@ -141,6 +149,7 @@ export const usePlannerStore = create<PlannerStore>((set, get) => {
       data.meta.initialized = true;
       await replacePlannerData(data);
       set({ data, editor: null, toast: 'Your blank planner is ready.' });
+      void syncNotifications([]).catch(() => undefined);
     },
     loadDemo: async () => {
       const current = get().data;
@@ -152,6 +161,7 @@ export const usePlannerStore = create<PlannerStore>((set, get) => {
       const data = shiftDemoToToday(parsed.data);
       await replacePlannerData(data);
       set({ data, editor: null, toast: 'Demonstration data loaded.' });
+      void syncNotifications(data.tasks).catch(() => undefined);
     },
     openNewItem: (kind, patch = {}) =>
       set({
@@ -182,6 +192,7 @@ export const usePlannerStore = create<PlannerStore>((set, get) => {
       const editor = get().editor;
       if (!editor || !editor.draft.title.trim()) return false;
       const item = structuredClone(editor.draft);
+      const previous = get().data?.tasks.find((candidate) => candidate.id === item.id);
       item.title = item.title.trim();
       item.subtasks = item.subtasks
         .filter((subtask) => subtask.title.trim())
@@ -213,6 +224,19 @@ export const usePlannerStore = create<PlannerStore>((set, get) => {
           : 'Saved.',
       );
       set({ editor: null });
+      if (item.whatsappNotification.enabled) {
+        try {
+          await scheduleNotification(item);
+        } catch (error) {
+          set({ toast: notificationWarning(error) });
+        }
+      } else if (previous?.whatsappNotification.enabled) {
+        try {
+          await cancelNotification(item.id);
+        } catch (error) {
+          set({ toast: notificationWarning(error) });
+        }
+      }
       return true;
     },
     createCapturedTask: async (title) => {
@@ -228,6 +252,9 @@ export const usePlannerStore = create<PlannerStore>((set, get) => {
       );
     },
     completeTask: async (id) => {
+      const hadNotification = Boolean(
+        get().data?.tasks.find((task) => task.id === id)?.whatsappNotification.enabled,
+      );
       await persist((data) => {
         const item = data.tasks.find((task) => task.id === id);
         if (!item) return;
@@ -243,14 +270,20 @@ export const usePlannerStore = create<PlannerStore>((set, get) => {
           item.status = 'completed';
           item.completedAt = timestamp;
         }
+        item.whatsappNotification = { enabled: false, scheduledFor: null };
         item.updatedAt = timestamp;
       }, 'Done.');
+      if (hadNotification) void cancelNotification(id).catch(() => undefined);
     },
     deleteTask: async (id) => {
       const current = get().data;
       if (!current) return;
+      const hadNotification = Boolean(
+        current.tasks.find((task) => task.id === id)?.whatsappNotification.enabled,
+      );
       await get().replaceData(deleteTaskFromState(current, id), 'Deleted.');
       set({ editor: null });
+      if (hadNotification) void cancelNotification(id).catch(() => undefined);
     },
     planTask: async (id, date) => {
       await persist(
@@ -563,6 +596,7 @@ export const usePlannerStore = create<PlannerStore>((set, get) => {
         throw new Error(validation.problems[0]?.message ?? 'The data is invalid.');
       await replacePlannerData(validation.data);
       set({ data: validation.data, toast: message ?? null, error: null });
+      void syncNotifications(validation.data.tasks).catch(() => undefined);
     },
     clearToast: () => set({ toast: null }),
   };
@@ -612,6 +646,11 @@ function hasUserData(data: BandwidthExportV5): boolean {
   return Boolean(
     data.tasks.length || data.areas.length || data.projects.length || data.blocks.length,
   );
+}
+
+function notificationWarning(error: unknown): string {
+  const reason = error instanceof Error ? error.message : 'The notification could not be queued.';
+  return `Saved locally, but the WhatsApp notification was not scheduled. ${reason}`;
 }
 
 function normalizePriorities(priorities: WeeklyPriority[], week: string): void {

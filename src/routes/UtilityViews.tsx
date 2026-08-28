@@ -7,6 +7,7 @@ import { parseAndMigrateImport, type ImportProblem } from '../domain/migrations/
 import { recurrenceText } from '../domain/recurrence/recurrence';
 import { TaskList } from '../features/tasks/TaskList';
 import { usePersistentFocusTimer } from '../features/focus/usePersistentFocusTimer';
+import { NotificationSettings } from '../features/notifications/NotificationSettings';
 import { everydayRule, usePlannerStore } from '../store/usePlannerStore';
 import { toIsoDate } from '../utils/dates';
 import { PageTitle } from './TaskViews';
@@ -412,6 +413,7 @@ export function DataView() {
           </select>
         </label>
       </section>
+      <NotificationSettings />
       <div className={styles.dataActions}>
         <article className={styles.card}>
           <h2>Export a backup</h2>

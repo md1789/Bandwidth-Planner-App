@@ -42,6 +42,7 @@ function task(id: string, patch: Partial<ExportWorkItem> = {}): ExportWorkItem {
     createdAt: '2026-01-01T12:00:00.000Z',
     updatedAt: '2026-01-01T12:00:00.000Z',
     completedAt: null,
+    whatsappNotification: { enabled: false, scheduledFor: null },
     ...patch,
   };
 }

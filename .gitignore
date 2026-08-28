@@ -5,4 +5,9 @@ playwright-report/
 test-results/
 .vite/
 *.local
+.env
+.env.*
+!.env.example
+.bandwidth-notifications.json
+.bandwidth-notifications.json.tmp
 .DS_Store

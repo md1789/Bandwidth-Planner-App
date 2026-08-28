@@ -127,6 +127,12 @@ export interface WorkItem {
   createdAt: IsoDateTime;
   updatedAt: IsoDateTime;
   completedAt: IsoDateTime | null;
+  whatsappNotification: WhatsAppNotification;
+}
+
+export interface WhatsAppNotification {
+  enabled: boolean;
+  scheduledFor: IsoDateTime | null;
 }
 
 export interface Subtask {
