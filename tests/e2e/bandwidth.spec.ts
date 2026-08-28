@@ -35,6 +35,9 @@ test('adds dated items from the week and keeps reminders lightweight', async ({ 
   await page.getByLabel('Title').fill('Put bins out');
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('Put bins out')).toBeVisible();
+  await expect(page.getByText('Reminder created.')).toBeVisible();
+  await page.getByRole('button', { name: 'Dismiss message' }).click();
+  await expect(page.getByText('Reminder created.')).toHaveCount(0);
 });
 
 test('opts a task into a dated WhatsApp notification', async ({ page }) => {
@@ -80,6 +83,10 @@ test('stores Tuesday and Thursday as one recurring schedule block', async ({ pag
     'aria-pressed',
     'true',
   );
+  await page.getByLabel('Ends', { exact: true }).fill('08:00');
+  await page.getByRole('button', { name: 'Add block' }).click();
+  await expect(page.getByRole('alert')).toContainText('end time later than the start time');
+  await page.getByLabel('Ends', { exact: true }).fill('11:15');
   await page.getByRole('button', { name: 'Add block' }).click();
   await expect(page.getByText('Evening class')).toBeVisible();
   await expect(page.getByText(/Every week on Tue, Thu/)).toBeVisible();

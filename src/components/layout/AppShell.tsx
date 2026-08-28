@@ -63,6 +63,11 @@ export function AppShell() {
     document.addEventListener('keydown', shortcut);
     return () => document.removeEventListener('keydown', shortcut);
   }, []);
+  useEffect(() => {
+    if (!toast) return;
+    const timeout = window.setTimeout(clearToast, 5000);
+    return () => window.clearTimeout(timeout);
+  }, [clearToast, toast]);
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!preview.title) return;

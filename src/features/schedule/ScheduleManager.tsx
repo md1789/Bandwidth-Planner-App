@@ -35,6 +35,7 @@ export function ScheduleManager() {
   const [areaId, setAreaId] = useState('');
   const [locationMode, setLocationMode] = useState<LocationMode>('unspecified');
   const [notes, setNotes] = useState('');
+  const [formError, setFormError] = useState<string | null>(null);
   const [overrideReserve, setOverrideReserve] = useState('');
   const [overrideMaximum, setOverrideMaximum] = useState('');
   if (!data) return null;
@@ -55,6 +56,7 @@ export function ScheduleManager() {
     setAreaId('');
     setLocationMode('unspecified');
     setNotes('');
+    setFormError(null);
   };
   const edit = (block: ScheduleBlock) => {
     setEditingId(block.id);
@@ -77,7 +79,21 @@ export function ScheduleManager() {
   };
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!title.trim()) return;
+    setFormError(null);
+    if (!title.trim()) {
+      setFormError('Add a name for this commitment.');
+      return;
+    }
+    if (end <= start) {
+      setFormError(
+        'Choose an end time later than the start time. Schedule blocks currently stay within one day.',
+      );
+      return;
+    }
+    if (repeat && seriesEnd && seriesEnd < date) {
+      setFormError('The series end date cannot be earlier than its start date.');
+      return;
+    }
     const recurrence: RecurrenceRule | null = repeat
       ? {
           freq,
@@ -100,9 +116,15 @@ export function ScheduleManager() {
       subtractsCapacity: subtracts,
       notes,
     };
-    if (editingId) await updateBlock(editingId, patch);
-    else await createBlock(patch);
-    reset();
+    try {
+      if (editingId) await updateBlock(editingId, patch);
+      else await createBlock(patch);
+      reset();
+    } catch (error) {
+      setFormError(
+        error instanceof Error ? error.message : 'This schedule block could not be saved.',
+      );
+    }
   };
   return (
     <>
@@ -309,6 +331,11 @@ export function ScheduleManager() {
             <span>Notes</span>
             <textarea rows={2} value={notes} onChange={(event) => setNotes(event.target.value)} />
           </label>
+          {formError && (
+            <p className={styles.formError} role="alert">
+              {formError}
+            </p>
+          )}
           <div className={styles.buttonRow}>
             {editingId && (
               <button type="button" onClick={reset}>
